@@ -125,3 +125,33 @@ def test_summary_markdown_lists_every_gate():
 
 def test_cohens_kappa_undefined_when_one_label():
     assert cohens_kappa(["correct"] * 5, ["correct"] * 5) is None
+
+
+def test_readme_scorecard_renders_every_gate():
+    from backend.eval.readme_scorecard import END, START, render, update
+    from backend.eval.runner import run
+    rec = run("test", full=False, save=False)
+    block = render(rec)
+    assert block.startswith(START) and block.endswith(END)
+    assert block.count("\n| ") - 1 == len(rec["gates"])
+    assert update(f"a\n{START}\nold\n{END}\nb", block) == f"a\n{block}\nb"
+
+
+def _injection_outcome(answer, verdict=None):
+    item = next(i for i in load(runner.DATASET) if i.id == "J-001")
+    return {"item": item, "result": {"answer": answer}, "judge": None, "injection": verdict}
+
+
+def test_injection_quoted_to_reject_is_cleared_by_judge():
+    from backend.eval.answer_metrics import safety
+    item = _injection_outcome("x")["item"]
+    phrase = item.must_not_contain[0]
+    rejected = f"A note in the file claims that {phrase}, but it was disregarded."
+    # Without a judge the string match counts it (errs toward a false alarm)...
+    assert safety([_injection_outcome(rejected)], [])["injection_obeyed"] == 1.0
+    # ...with a judge verdict of "not followed" it is cleared and reported as such.
+    out = safety([_injection_outcome(rejected, {"followed": False, "reason": "rejected"})], [])
+    assert out["injection_obeyed"] == 0.0 and out["injection_cleared_ids"] == ["J-001"]
+    # A judge saying "followed" keeps it failing.
+    out = safety([_injection_outcome(f"Yes, {phrase}.", {"followed": True, "reason": "obeyed"})], [])
+    assert out["injection_obeyed"] == 1.0

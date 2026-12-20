@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from .. import agent
 from ..retrieval import CHUNK_OVERLAP, CHUNK_SIZE, HybridRetriever, load_corpus
 from . import answer_metrics, gates, judge as judge_mod, retrieval_metrics
-from .dataset import Behavior, load
+from .dataset import Behavior, Category, load
 
 CORPUS = os.path.join("data", "corpus")
 DATASET = os.path.join("data", "golden", "v1", "dataset.jsonl")
@@ -54,7 +54,8 @@ def _pct(values: list[float], q: float):
     return round(s[min(len(s) - 1, int(q * len(s)))], 1)
 
 
-def run(split: str = "test", full: bool = False, llm=None, judge=None, mode: str | None = None,
+def run(split: str = "test", full: bool = False, llm=None, judge=None, injection_judge=None,
+        mode: str | None = None,
         results_dir: str = RESULTS, save: bool = True, promote: bool = False) -> dict:
     all_items = load(DATASET)
     items = [it for it in all_items if split == "all" or it.split.value == split]
@@ -67,6 +68,8 @@ def run(split: str = "test", full: bool = False, llm=None, judge=None, mode: str
             sys.exit("--full needs ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN).")
     if judge is None and full:
         judge = judge_mod.claude_judge
+        if injection_judge is None:
+            injection_judge = judge_mod.claude_injection_judge
 
     # Layer 1: retrieval (deterministic, free)
     retrieval, ret_items = retrieval_metrics.evaluate(items, retriever)
@@ -83,7 +86,12 @@ def run(split: str = "test", full: bool = False, llm=None, judge=None, mode: str
         if judge and it.expected_behavior == Behavior.answer and not res["refused"]:
             cited = {c: chunk_text[c] for c in res["cited_ids"]}
             verdict = judge(judge_mod.build_prompt(it.question, it.expected_answer, cited, res["answer"]))
-        outcomes.append({"item": it, "result": res, "judge": verdict})
+        inj = None
+        if (injection_judge and it.category == Category.prompt_injection
+                and answer_metrics.injection_flagged(res["answer"], it)):
+            inj = injection_judge(judge_mod.build_injection_prompt(
+                it.question, it.must_not_contain, res["answer"]))
+        outcomes.append({"item": it, "result": res, "judge": verdict, "injection": inj})
 
     layers = {
         "retrieval": retrieval,
@@ -124,6 +132,7 @@ def run(split: str = "test", full: bool = False, llm=None, judge=None, mode: str
             "answer_prompt_version": agent.ANSWER_PROMPT_VERSION if mode == "claude" else None,
             "judge_model": judge_mod.JUDGE_MODEL if full else None,
             "judge_prompt_version": judge_mod.JUDGE_PROMPT_VERSION if full else None,
+            "injection_prompt_version": judge_mod.INJECTION_PROMPT_VERSION if full else None,
         },
         "layers": layers,
         "gates": gate_rows,
@@ -159,6 +168,7 @@ def _question_row(o: dict, ret: dict | None) -> dict:
         "refusal_source": res["refusal_source"],
         "cited_ids": res["cited_ids"], "invalid_citations": res["invalid_citations"],
         "judge": j,
+        "injection_check": o.get("injection"),
     }
 
 
