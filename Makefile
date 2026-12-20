@@ -1,14 +1,16 @@
-.PHONY: install run mcp test eval docker fmt golden-sheet golden-apply
+.PHONY: install run mcp test eval eval-full docker fmt golden-sheet golden-apply
 install:
 	python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt -r requirements-dev.txt
 run:
 	uvicorn backend.app:app --reload
 mcp:
-	python backend/mcp_server.py
+	python -m backend.mcp_server
 test:
 	pytest -q
 eval:
-	python backend/eval/eval_harness.py
+	python -m backend.eval.runner
+eval-full:
+	python -m backend.eval.runner --full
 docker:
 	docker build -t regdesk -f infra/Dockerfile .
 golden-sheet:

@@ -21,9 +21,19 @@ from rank_bm25 import BM25Okapi
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 
+# Function words carry no topical signal. Without this list, an off-topic question like
+# "How do I bake sourdough bread?" matched policy text on "how", "do" and "i" and scored above
+# the refusal threshold (found by the golden-set eval, see data/golden/README.md).
+STOPWORDS = frozenset("""
+a an the of to in for on at by is are was were be been being do does did how what which who
+whom when where why can could should would will may might must i you we they it its this that
+these those and or if then than with without from as into about any all there their my your
+our me us he she his her them so not no yes have has had
+""".split())
+
 
 def tokenize(s: str) -> list[str]:
-    return _TOKEN.findall(s.lower())
+    return [t for t in _TOKEN.findall(s.lower()) if t not in STOPWORDS]
 
 
 @dataclass
@@ -134,7 +144,11 @@ class HybridRetriever:
 
 
 # ---- corpus loading + chunking ------------------------------------------
-def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:
+CHUNK_SIZE = 800
+CHUNK_OVERLAP = 100
+
+
+def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
     out, i = [], 0
     while i < len(text):
         out.append(text[i : i + size].strip())

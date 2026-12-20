@@ -44,6 +44,7 @@ python -m backend.eval.review sheet   # writes v1/review_sheet.csv
 python -m backend.eval.review apply   # writes v1/dataset.jsonl
 ```
 
-4. Judge calibration: 20 answers graded by a human, compared with the LLM judge (build step 2).
+4. Judge calibration: 20 answers graded by a human, compared with the LLM judge. See
+   `backend/eval/calibrate.py`; the result is saved to `v1/calibration.json`.
 
 Once `dataset.jsonl` exists, v1 is frozen. Changes go into v1.1 with a changelog entry.

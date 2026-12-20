@@ -6,4 +6,5 @@ numpy>=1.26
 rank-bm25>=0.2.2
 pypdf>=4.0
 python-multipart>=0.0.9
-mcp>=1.0
+mcp>=1.0,<2  # mcp 2.x renamed FastMCP; pin until the server is ported
+pyyaml>=6.0

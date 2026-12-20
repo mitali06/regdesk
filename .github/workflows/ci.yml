@@ -17,5 +17,5 @@ jobs:
           pip install -r requirements-dev.txt
       - name: Run tests
         run: pytest -q
-      - name: Run eval scorecard
-        run: python backend/eval/eval_harness.py
+      - name: Eval gates (retrieval + safety, no API key)
+        run: python -m backend.eval.runner --no-save

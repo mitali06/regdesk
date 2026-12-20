@@ -29,7 +29,7 @@ any agent can call.
 | Python production backend         | `backend/app.py` (FastAPI, typed, error handling)|
 | TypeScript full-stack             | `frontend/` (React + Vite, polished UI)          |
 | Retrieval engineering             | `backend/retrieval.py` (hybrid + RRF)            |
-| **Eval literacy (key signal)**    | `backend/evals.py`, `/evals`, Evals tab          |
+| **Eval literacy (key signal)**    | `backend/eval/`, `data/golden/`, `/evals/*`      |
 | AI agent + guardrails             | `backend/agent.py` (cite-or-refuse)              |
 | MCP server (2026 standard)        | `backend/mcp_server.py`                          |
 | Cloud + containers                | `infra/` (Dockerfile, render.yaml, AWS notes)    |
@@ -44,7 +44,8 @@ any agent can call.
 | GET    | `/documents` | list indexed source documents (for the UI)      |
 | POST   | `/ask`    | grounded answer with scored citations (or refusal) |
 | POST   | `/upload` | ingest a .txt/.md/.pdf into the live corpus        |
-| GET    | `/evals`  | scorecard JSON                                     |
+| GET    | `/evals/latest` | latest saved eval run (metrics + gates)      |
+| GET    | `/evals/runs`   | eval run history                             |
 | GET    | `/docs`   | interactive Swagger UI (built into FastAPI)        |
 
 ## Quickstart
@@ -58,8 +59,8 @@ uvicorn backend.app:app --reload       # http://localhost:8000/docs
 # frontend (separate terminal)
 cd frontend && npm install && npm run dev   # http://localhost:5173
 
-# evals from the CLI
-python backend/eval/eval_harness.py
+# evals from the CLI (free layers; add --full with an API key for generation + behavior)
+python -m backend.eval.runner
 ```
 
 Set `ANTHROPIC_API_KEY` for real Claude answers; without it the agent returns a clearly
