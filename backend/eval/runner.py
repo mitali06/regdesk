@@ -161,14 +161,41 @@ def _question_row(o: dict, ret: dict | None) -> dict:
     }
 
 
+def summary_markdown(rec: dict) -> str:
+    """A table for the GitHub Actions job summary."""
+    s = rec["summary"]
+    icon = {"pass": "✅", "fail": "❌", "not_run": "⏭️"}
+    lines = [
+        f"### RegDesk eval: {'all gates pass' if s['ok'] else str(s['failed']) + ' gate(s) failed'}",
+        f"Run `{rec['run_id']}` · {rec['mode']} · golden {rec['dataset']['version']} "
+        f"{rec['dataset']['split']} split ({rec['dataset']['n']} questions)",
+        "",
+        "| | Layer | Metric | Value | Threshold | Note |",
+        "|---|---|---|---|---|---|",
+    ]
+    for g in rec["gates"]:
+        op = "≥" if g["direction"] == "min" else "≤"
+        val = "—" if g["value"] is None else g["value"]
+        lines.append(f"| {icon[g['status']]} | {g['layer']} | {g['metric']} | {val} | "
+                     f"{op} {g['threshold']}{' (hard)' if g['hard'] else ''} | {g['reason']} |")
+    lines.append("")
+    lines.append(f"{s['passed']} passed, {s['failed']} failed, {s['not_run']} not run "
+                 "(generation and behavior need the full run with an API key).")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", default="test", choices=["test", "dev", "all"])
     ap.add_argument("--full", action="store_true", help="run generation + behavior layers (API key)")
     ap.add_argument("--promote", action="store_true", help="save this run as the new baseline")
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--summary-md", help="append a markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
     rec = run(args.split, args.full, save=not args.no_save, promote=args.promote)
+    if args.summary_md:
+        with open(args.summary_md, "a", encoding="utf-8") as f:
+            f.write(summary_markdown(rec))
     print(f"RegDesk eval · run {rec['run_id']} · {rec['mode']} · {args.split} split ({rec['dataset']['n']} questions)")
     for g in rec["gates"]:
         if g["status"] == "not_run":
