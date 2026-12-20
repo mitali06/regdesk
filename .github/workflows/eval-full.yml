@@ -65,7 +65,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Dev split (for judge calibration)
-        if: steps.key.outputs.has_key == 'true' && inputs.include_dev
+        # Runs when asked, or automatically if no full dev run exists yet.
+        if: steps.key.outputs.has_key == 'true' && (inputs.include_dev || hashFiles('results/latest_dev.json') == '')
         # Gates on dev are informational; never fail the job here.
         run: python -m backend.eval.runner --full --split dev --summary-md "$GITHUB_STEP_SUMMARY" || true
 
