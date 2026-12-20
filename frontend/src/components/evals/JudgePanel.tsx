@@ -39,8 +39,8 @@ export function JudgePanel({ cal, threshold = 0.85 }: { cal: Calibration | null;
                 <div className="text-muted-foreground text-xs">agreement on {cal.n} answers (floor {pct(threshold)})</div>
               </div>
               <div>
-                <div className="text-xl font-semibold tabular-nums">{cal.kappa.toFixed(2)}</div>
-                <div className="text-muted-foreground text-xs">Cohen's kappa (agreement beyond chance)</div>
+                <div className="text-xl font-semibold tabular-nums">{cal.kappa == null ? "n/a" : cal.kappa.toFixed(2)}</div>
+                <div className="text-muted-foreground text-xs">{cal.kappa == null ? "Cohen's kappa is undefined: every answer got the same grade" : "Cohen's kappa (agreement beyond chance)"}</div>
               </div>
               <div className="text-muted-foreground text-xs">Judge prompt {cal.judge_prompt_version}</div>
             </div>

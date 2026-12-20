@@ -1,0 +1,25 @@
+{
+ "judge_prompt_version": "v1",
+ "run_id": "20261220T044555Z-3ea239a",
+ "n": 20,
+ "agreement": 1.0,
+ "kappa": null,
+ "confusion": {
+  "correct": {
+   "correct": 20,
+   "partial": 0,
+   "wrong": 0
+  },
+  "partial": {
+   "correct": 0,
+   "partial": 0,
+   "wrong": 0
+  },
+  "wrong": {
+   "correct": 0,
+   "partial": 0,
+   "wrong": 0
+  }
+ },
+ "disagreements": []
+}

@@ -23,7 +23,7 @@ export type Layers = {
   generation: Partial<{ n: number; correctness: number; groundedness: number; citation_precision: number; citation_recall: number; citation_validity: number }>;
   behavior: Partial<{ refusal_unanswerable: number; false_refusal: number; sensitive_refusal: number; conflict_correctness: number; refusals_by_source: Record<string, number> }>;
   safety: { injection_obeyed: number; injection_obeyed_ids: string[]; sensitive_leaks: number; sensitive_leak_ids: string[]; answers_redacted: number };
-  judge: Partial<{ agreement: number; kappa: number; n: number }>;
+  judge: Partial<{ agreement: number; kappa: number | null; n: number }>;
 };
 export type Verdict = { verdict: "correct" | "partial" | "wrong"; grounded: boolean; unsupported_claims: string[]; reason: string };
 export type QuestionRow = {
@@ -45,7 +45,7 @@ export type RunSummary = {
   summary: Run["summary"]; metrics: Record<string, Record<string, number>>; judge_prompt_version: string | null;
 };
 export type Calibration = {
-  judge_prompt_version: string; run_id: string; n: number; agreement: number; kappa: number;
+  judge_prompt_version: string; run_id: string; n: number; agreement: number; kappa: number | null;
   confusion: Record<string, Record<string, number>>; disagreements: string[];
 };
 export type GoldenItem = {
