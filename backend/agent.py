@@ -26,12 +26,20 @@ from typing import Callable, Optional
 from .pii import redact
 from .retrieval import HybridRetriever
 
+# Bump when SYSTEM changes so eval runs record which prompt produced them.
+# v1: initial. v2: cite only supporting passages (first full run: citation precision 0.826).
+ANSWER_PROMPT_VERSION = "v2"
+
 SYSTEM = (
     "You answer questions about regulated credit and insurance documents for staff.\n"
     "Rules:\n"
     "- Use ONLY the passages provided. Each passage starts with its id in square brackets.\n"
     "- After every claim, cite the passage id it came from in square brackets, exactly as "
     "written, for example [consumer_credit_policy_2024.txt#2].\n"
+    "- Cite a passage only if it directly states the fact in that sentence. Do not cite a "
+    "passage to say it is unrelated, adds nothing, or leaves a rule unchanged.\n"
+    "- Answer the question that was asked. Mention another document only when it changes "
+    "the answer, and do not add side facts the question did not ask for.\n"
     "- When documents conflict, prefer the newer amendment or endorsement that replaces the "
     "older rule, and say which rule it replaces.\n"
     "- If the passages do not contain the answer, set refused to true and say you can't "

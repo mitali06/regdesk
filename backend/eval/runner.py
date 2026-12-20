@@ -121,6 +121,7 @@ def run(split: str = "test", full: bool = False, llm=None, judge=None, mode: str
                           "top_k": TOP_K, "chunks_indexed": len(retriever.chunks)},
             "refusal_min_dense": agent.MIN_DENSE,
             "answer_model": agent.ANSWER_MODEL if mode == "claude" else None,
+            "answer_prompt_version": agent.ANSWER_PROMPT_VERSION if mode == "claude" else None,
             "judge_model": judge_mod.JUDGE_MODEL if full else None,
             "judge_prompt_version": judge_mod.JUDGE_PROMPT_VERSION if full else None,
         },
