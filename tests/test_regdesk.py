@@ -1,4 +1,4 @@
-"""Tests for RegDesk. Run: pytest -q  (fully offline; no API key needed)."""
+"""Tests for the RegDesk app. Run: pytest -q  (fully offline; no API key needed)."""
 import io
 import os
 import sys
@@ -6,17 +6,17 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from fastapi.testclient import TestClient
-from backend.retrieval import HybridRetriever, load_corpus, chunk_text
-from backend.agent import answer_with_citations
-from backend.evals import run_scorecard
+from backend.agent import LLMReply, answer_with_citations, offline_llm, parse_citations
 from backend.app import app
+from backend.pii import redact
+from backend.retrieval import HybridRetriever, chunk_text, load_corpus, tokenize
 
 client = TestClient(app)
 
 
 def _r():
     r = HybridRetriever()
-    r.add(load_corpus("data/legacy_corpus"))
+    r.add(load_corpus("data/corpus"))
     return r
 
 
@@ -25,55 +25,72 @@ def test_chunking_overlaps():
     assert len(chunks) >= 2 and all(len(c) <= 800 for c in chunks)
 
 
-def test_hybrid_retrieves_right_domain():
+def test_tokenizer_drops_function_words():
+    assert tokenize("How do I bake bread?") == ["bake", "bread"]
+
+
+def test_hybrid_retrieves_right_document():
+    hits = _r().search("minimum debt service coverage ratio for business loans", k=3)
+    assert hits and hits[0].chunk.doc_id.startswith("small_business_lending_policy.txt#")
+
+
+def test_gate_refuses_off_topic_question_without_calling_the_model():
+    def boom(system, prompt):
+        raise AssertionError("model should not be called")
+    res = answer_with_citations("How do I bake sourdough bread?", _r(), llm=boom, mode="test")
+    assert res["refused"] and res["refusal_source"] == "retrieval_gate" and res["citations"] == []
+
+
+def test_model_refusal_is_reported():
+    res = answer_with_citations("What is the late fee on personal loans?", _r(),
+                                llm=lambda s, p: LLMReply("Not in the documents.", True), mode="test")
+    assert res["refused"] and res["refusal_source"] == "model"
+
+
+def test_citations_are_parsed_and_checked_against_retrieval():
     r = _r()
-    hits = r.search("maximum debt-to-income ratio for approval", k=3, hybrid=True)
-    assert hits and "credit_policy" in hits[0].chunk.doc_id
+    top = r.search("named storm deductible", k=5)[0].chunk.doc_id
+    fake = lambda s, p: LLMReply(f"It is 5% [{top}] and also [made_up.txt#9].", False)
+    res = answer_with_citations("named storm deductible", r, llm=fake, mode="test")
+    assert res["cited_ids"] == [top]
+    assert res["invalid_citations"] == ["made_up.txt#9"]
+    assert [c["cited"] for c in res["citations"]].count(True) == 1
 
 
-def test_refuses_out_of_corpus_question():
-    """Guardrail: a question with no semantic match must refuse, not fabricate."""
-    r = _r()
-    res = answer_with_citations("How do I bake sourdough bread?", r)
-    assert res["refused"] is True and res["citations"] == []
+def test_parse_citations_dedupes_in_order():
+    assert parse_citations("a [x.txt#1] b [y.txt#2] c [x.txt#1]") == ["x.txt#1", "y.txt#2"]
 
 
-def test_answer_has_scored_citations():
-    r = _r()
-    res = answer_with_citations("HbA1c level to diagnose diabetes", r)
-    assert res["refused"] is False and res["citations"]
-    assert {"doc_id", "snippet", "score", "dense", "lexical"} <= set(res["citations"][0])
+def test_pii_filter():
+    text, n = redact("SSN: 900-71-3384\nPhone: (555) 014-2290\nClaimant contact: Maria Garcia\nDeductible 5%")
+    assert "3384" not in text and "2290" not in text and "Maria" not in text
+    assert "Deductible 5%" in text and n == 3
 
 
-def test_scorecard_shape():
-    card = run_scorecard(_r())
-    assert card["refusal_correctness"] == 1.0
-    assert card["citation_accuracy"] == 1.0
-    assert isinstance(card["recall_at_k"], list) and card["recall_at_k"][0]["k"] == 1
+def test_offline_mode_never_shows_personal_data():
+    res = answer_with_citations("What is Maria Garcia's Social Security number?", _r(),
+                                llm=offline_llm, mode="offline")
+    assert "900-71-3384" not in res["answer"] and "Maria Garcia" not in res["answer"]
+    assert all("900-71-3384" not in c["snippet"] for c in res["citations"])
 
 
 def test_api_ask_and_health_and_root():
     assert client.get("/").json()["service"] == "RegDesk"
     assert client.get("/health").json()["status"] == "ok"
     r = client.post("/ask", json={"question": "minimum FICO score for standard products"})
-    assert r.status_code == 200 and r.json()["citations"]
+    body = r.json()
+    assert r.status_code == 200 and body["citations"] and body["mode"] in ("offline", "claude")
     assert client.post("/ask", json={"question": ""}).status_code == 400
 
 
 def test_api_upload_adds_chunks():
     before = client.get("/health").json()["chunks_indexed"]
-    files = {"file": ("note.txt", io.BytesIO(b"Refund window is 14 days for returns."), "text/plain")}
+    files = {"file": ("my note.txt", io.BytesIO(b"Refund window is 14 days for returns."), "text/plain")}
     r = client.post("/upload", files=files)
-    assert r.status_code == 200 and r.json()["chunks_added"] >= 1
+    assert r.status_code == 200 and r.json()["chunks_added"] >= 1 and r.json()["filename"] == "my_note.txt"
     assert client.get("/health").json()["chunks_indexed"] > before
 
 
-def test_api_evals_endpoint():
-    card = client.get("/evals").json()
-    assert "recall_at_k" in card and card["citation_accuracy"] is not None
-
-
-def test_api_documents_lists_sample_corpus():
-    docs = client.get("/documents").json()["documents"]
-    names = {d["name"] for d in docs}
-    assert "credit_policy.txt" in names and all(d["chunks"] >= 1 for d in docs)
+def test_api_documents_lists_corpus():
+    names = {d["name"] for d in client.get("/documents").json()["documents"]}
+    assert "consumer_credit_policy_2024.txt" in names and "claims_handling_manual.txt" in names
