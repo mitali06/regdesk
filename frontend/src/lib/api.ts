@@ -36,7 +36,7 @@ export type QuestionRow = {
 export type Run = {
   run_id: string; created_at: string; git_sha: string; mode: string; full: boolean;
   dataset: { version: string; split: string; n: number };
-  config: { retriever: Record<string, string | number>; refusal_min_dense: number; answer_model: string | null; judge_model: string | null; judge_prompt_version: string | null };
+  config: { retriever: Record<string, string | number>; refusal_min_dense: number; answer_model: string | null; answer_prompt_version?: string | null; judge_model: string | null; judge_prompt_version: string | null };
   layers: Layers; gates: Gate[]; summary: { passed: number; failed: number; not_run: number; ok: boolean };
   baseline_run_id: string | null; latency_ms: { p50: number; p95: number }; tokens: { input: number; output: number };
 };
