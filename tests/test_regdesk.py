@@ -94,3 +94,12 @@ def test_api_upload_adds_chunks():
 def test_api_documents_lists_corpus():
     names = {d["name"] for d in client.get("/documents").json()["documents"]}
     assert "consumer_credit_policy_2024.txt" in names and "claims_handling_manual.txt" in names
+
+
+def test_calibration_endpoint_404_until_calibrated(tmp_path, monkeypatch):
+    import backend.app as appmod
+    monkeypatch.setattr(appmod, "DATASET_PATH", str(tmp_path / "dataset.jsonl"))
+    assert client.get("/evals/calibration").status_code == 404
+    (tmp_path / "calibration.json").write_text('{"agreement": 0.9, "kappa": 0.8, "n": 20}')
+    r = client.get("/evals/calibration")
+    assert r.status_code == 200 and r.json()["agreement"] == 0.9

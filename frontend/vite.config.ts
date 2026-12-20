@@ -1,6 +1,10 @@
+import path from "node:path";
 import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 
-// Vite auto-detects the React JSX runtime via esbuild; no extra plugin needed for this scaffold.
 export default defineConfig({
+  plugins: [tailwindcss()],
+  resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   server: { port: 5173 },
+  build: { chunkSizeWarningLimit: 600 },
 });

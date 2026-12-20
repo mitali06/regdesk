@@ -237,6 +237,15 @@ def evals_dataset() -> dict:
             "items": [it.model_dump(mode="json", exclude={"review_flag"}) for it in items]}
 
 
+@app.get("/evals/calibration")
+def evals_calibration() -> dict:
+    """Judge-vs-human agreement from the last calibration (see docs/judge-calibration.md)."""
+    cal = _read_json(os.path.join(os.path.dirname(DATASET_PATH), "calibration.json"))
+    if cal is None:
+        raise HTTPException(404, "Judge not calibrated yet. Run: python -m backend.eval.calibrate sheet")
+    return cal
+
+
 @app.get("/evals")
 def evals_legacy() -> dict:
     """Old scorecard shape, kept until the new dashboard ships. Reads the latest saved run."""
