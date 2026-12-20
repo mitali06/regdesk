@@ -38,7 +38,7 @@ export default function MethodPage({ go }: { go: (r: Route) => void }) {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">How we evaluate</h1>
         <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
-          A RAG system can fail in four different places, so RegDesk is measured in four layers. Each has its own metrics, thresholds and failure examples in the golden set.
+          A RAG system can fail in four different places, so GroundedRAG is measured in four layers. Each has its own metrics, thresholds and failure examples in the golden set.
         </p>
       </div>
 

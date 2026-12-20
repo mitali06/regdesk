@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui tokens, tuned to RegDesk's indigo accent */
+/* shadcn/ui tokens, tuned to GroundedRAG's indigo accent */
 :root {
   --radius: 0.625rem;
   --background: #f7f8fb;

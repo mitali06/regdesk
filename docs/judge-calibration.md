@@ -1,6 +1,6 @@
 # Judge calibration
 
-RegDesk uses an LLM judge (Claude, with a versioned prompt in `backend/eval/judge.py`) to grade answer
+GroundedRAG uses an LLM judge (Claude, with a versioned prompt in `backend/eval/judge.py`) to grade answer
 correctness and groundedness. A judge is only useful if its grades match what a careful person would
 decide, so that agreement is measured and shown on the dashboard.
 

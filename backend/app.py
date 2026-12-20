@@ -1,4 +1,4 @@
-"""FastAPI backend for RegDesk.
+"""FastAPI backend for GroundedRAG.
 
 Routes:
   GET  /                              service info
@@ -36,9 +36,9 @@ from .eval import retrieval_metrics
 from .eval.dataset import load as load_dataset
 
 logging.basicConfig(level=logging.INFO)
-log = logging.getLogger("regdesk")
+log = logging.getLogger("groundedrag")
 
-app = FastAPI(title="RegDesk", version="0.3.0")
+app = FastAPI(title="GroundedRAG", description="Turns critical business documents into accurate answers, measured by built-in evals.", version="0.3.0")
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
 )
@@ -81,8 +81,8 @@ class AskResponse(BaseModel):
 @app.get("/")
 def root() -> dict:
     return {
-        "service": "RegDesk",
-        "what": "Grounded RAG + agent over regulated documents (hybrid retrieval).",
+        "service": "GroundedRAG",
+        "what": "Turns critical business documents into accurate answers, measured by built-in evals.",
         "chunks_indexed": len(retriever.chunks),
         "endpoints": ["/health", "/documents", "/ask (POST)", "/upload (POST)",
                       "/evals/latest", "/evals/runs", "/evals/dataset", "/docs"],

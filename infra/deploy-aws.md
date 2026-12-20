@@ -1,4 +1,4 @@
-# Deploying RegDesk on AWS
+# Deploying GroundedRAG on AWS
 
 Goal: a public HTTPS endpoint, containerized, with the API key in a secret store.
 This is the "I deployed it on a major cloud" proof that closes the AWS gap.
@@ -6,8 +6,8 @@ This is the "I deployed it on a major cloud" proof that closes the AWS gap.
 ## Option A — AWS App Runner (fastest)
 1. Build & push the image to ECR:
    ```bash
-   aws ecr create-repository --repository-name regdesk
-   docker build -t regdesk -f infra/Dockerfile .
+   aws ecr create-repository --repository-name groundedrag
+   docker build -t groundedrag -f infra/Dockerfile .
    # tag + push to the ECR URI from the previous command
    ```
 2. Create an App Runner service from the ECR image.

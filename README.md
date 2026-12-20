@@ -1,8 +1,10 @@
-# RegDesk
+# GroundedRAG
 
-RegDesk answers questions about credit policies and insurance contracts using only the documents it has
+**Turns critical business documents into accurate answers, measured by built-in evals.**
+
+GroundedRAG answers questions about credit policies and insurance contracts using only the documents it has
 been given. Every claim in an answer cites the passage it came from, and when the documents do not cover
-a question, RegDesk says so instead of guessing.
+a question, GroundedRAG says so instead of guessing.
 
 The project is mainly about how to evaluate a system like this. It includes a human-reviewed golden
 dataset, an evaluation harness that scores retrieval, generation, behavior and safety separately, an LLM
@@ -40,7 +42,7 @@ The thresholds are intentionally strict. The first full run failed on citation p
 a revised answer prompt. The current run misses the groundedness threshold by one answer. Both are
 written up in the [case study](docs/evals.md#6-case-study-citation-precision).
 
-## How RegDesk is evaluated
+## How GroundedRAG is evaluated
 
 A retrieval-augmented system can fail at several points, so each one is measured on its own. All scores
 come from the held-out test split of [golden dataset v1](docs/dataset.md), which has 103 questions in
@@ -59,7 +61,7 @@ Metric definitions and design decisions are in [docs/evals.md](docs/evals.md).
 ```mermaid
 flowchart LR
   G[Golden set v1<br/>103 questions, dev/test] --> R[Runner]
-  R -->|ask| A[RegDesk pipeline<br/>hybrid retrieval + Claude]
+  R -->|ask| A[GroundedRAG pipeline<br/>hybrid retrieval + Claude]
   A --> R
   R --> J[Claude judge<br/>calibrated]
   J --> M[Metrics by layer]

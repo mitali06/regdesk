@@ -1,6 +1,6 @@
-# How RegDesk is evaluated
+# How GroundedRAG is evaluated
 
-The purpose of the evaluation is to show, with evidence, whether a change made RegDesk better or worse,
+The purpose of the evaluation is to show, with evidence, whether a change made GroundedRAG better or worse,
 and to stop regressions before they are merged. The code is in `backend/eval/` and the thresholds are in
 `evals/thresholds.yaml`.
 

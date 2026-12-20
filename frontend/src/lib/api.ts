@@ -1,6 +1,7 @@
-// Typed client for the RegDesk FastAPI backend.
+// Typed client for the GroundedRAG FastAPI backend.
 export const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 export const GITHUB = import.meta.env.VITE_GITHUB_URL ?? "https://github.com/mitali06/regdesk";
+export const TAGLINE = "Turns critical business documents into accurate answers, measured by built-in evals.";
 export const LINKEDIN = import.meta.env.VITE_LINKEDIN_URL ?? "";
 
 export type Citation = { doc_id: string; snippet: string; score: number; dense: number; lexical: number; cited: boolean };

@@ -1,6 +1,6 @@
 # Golden dataset
 
-The golden dataset is the fixed set of questions RegDesk is graded against. Each question has a reviewed
+The golden dataset is the fixed set of questions GroundedRAG is graded against. Each question has a reviewed
 expected answer and the passages that support it. A person signed off on every label. The set covers
 straightforward questions, hard ones and the cases where the system is most likely to fail. It is frozen
 and versioned so that runs can be compared, and it is split so that tuning never uses the test half.

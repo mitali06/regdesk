@@ -83,7 +83,7 @@ jobs:
       - name: Commit results
         if: steps.key.outputs.has_key == 'true'
         run: |
-          git config user.name "regdesk-evals[bot]"
+          git config user.name "groundedrag-evals[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -m backend.eval.readme_scorecard
           git add results/ README.md
