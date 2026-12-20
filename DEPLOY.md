@@ -1,4 +1,4 @@
-# RegDesk — Deploy Runbook
+# GroundedRAG — Deploy Runbook
 
 A step-by-step path from this repo to a live, public demo you can link on your resume,
 LinkedIn, and GitHub. Steps marked **[you]** need your accounts/credentials; everything
@@ -80,14 +80,14 @@ fly deploy
 1. Create an AWS account (free tier). Install the AWS CLI and `aws configure`.
 2. Push the image to ECR:
    ```bash
-   aws ecr create-repository --repository-name regdesk
+   aws ecr create-repository --repository-name groundedrag
    ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
    REGION=us-east-1
    aws ecr get-login-password --region $REGION | docker login --username AWS \
      --password-stdin $ACCOUNT.dkr.ecr.$REGION.amazonaws.com
-   docker build -t regdesk -f infra/Dockerfile .
-   docker tag regdesk:latest $ACCOUNT.dkr.ecr.$REGION.amazonaws.com/regdesk:latest
-   docker push $ACCOUNT.dkr.ecr.$REGION.amazonaws.com/regdesk:latest
+   docker build -t groundedrag -f infra/Dockerfile .
+   docker tag groundedrag:latest $ACCOUNT.dkr.ecr.$REGION.amazonaws.com/groundedrag:latest
+   docker push $ACCOUNT.dkr.ecr.$REGION.amazonaws.com/groundedrag:latest
    ```
 3. App Runner → Create service → from ECR image → set port `8000`.
 4. Store the key in **AWS Secrets Manager** and reference it as the `ANTHROPIC_API_KEY`

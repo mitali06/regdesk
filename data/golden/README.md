@@ -1,6 +1,6 @@
 # Golden dataset
 
-The answer key RegDesk is graded against. Each question has an expected answer, an expected
+The answer key GroundedRAG is graded against. Each question has an expected answer, an expected
 behavior (answer, refuse, or refuse and flag), and the verbatim passages that prove it.
 
 ## v1 at a glance

@@ -1,6 +1,6 @@
 # Architecture
 
-RegDesk has two paths that share one codebase. The serving path answers a user's question. The
+GroundedRAG has two paths that share one codebase. The serving path answers a user's question. The
 evaluation path runs the serving path over the golden dataset, scores the results and publishes them.
 
 ```mermaid

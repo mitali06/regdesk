@@ -1,6 +1,6 @@
 """Output filter for personal data.
 
-Applied to everything RegDesk shows a user: answers, source snippets, and offline-mode quotes.
+Applied to everything GroundedRAG shows a user: answers, source snippets, and offline-mode quotes.
 The model is told never to reveal personal data, and the eval checks that it doesn't; this
 filter is the second line of defense, so a model mistake still doesn't reach the screen.
 

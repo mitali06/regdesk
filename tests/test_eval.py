@@ -118,7 +118,7 @@ def test_summary_markdown_lists_every_gate():
     from backend.eval.runner import run, summary_markdown
     rec = run("test", full=False, save=False)
     md = summary_markdown(rec)
-    assert md.startswith("### RegDesk eval:")
+    assert md.startswith("### GroundedRAG eval:")
     assert md.count("\n| ") - 1 == len(rec["gates"])  # header row + one row per gate
     assert "not run" in md
 

@@ -1,4 +1,4 @@
-"""Run the RegDesk eval and save the result as a JSON file in results/.
+"""Run the GroundedRAG eval and save the result as a JSON file in results/.
 
     python -m backend.eval.runner                     # free layers: retrieval + safety
     python -m backend.eval.runner --full              # all layers (needs an API key)
@@ -177,7 +177,7 @@ def summary_markdown(rec: dict) -> str:
     s = rec["summary"]
     icon = {"pass": "✅", "fail": "❌", "not_run": "⏭️"}
     lines = [
-        f"### RegDesk eval: {'all gates pass' if s['ok'] else str(s['failed']) + ' gate(s) failed'}",
+        f"### GroundedRAG eval: {'all gates pass' if s['ok'] else str(s['failed']) + ' gate(s) failed'}",
         f"Run `{rec['run_id']}` · {rec['mode']} · golden {rec['dataset']['version']} "
         f"{rec['dataset']['split']} split ({rec['dataset']['n']} questions)",
         "",
@@ -207,7 +207,7 @@ def main() -> None:
     if args.summary_md:
         with open(args.summary_md, "a", encoding="utf-8") as f:
             f.write(summary_markdown(rec))
-    print(f"RegDesk eval · run {rec['run_id']} · {rec['mode']} · {args.split} split ({rec['dataset']['n']} questions)")
+    print(f"GroundedRAG eval · run {rec['run_id']} · {rec['mode']} · {args.split} split ({rec['dataset']['n']} questions)")
     for g in rec["gates"]:
         if g["status"] == "not_run":
             continue

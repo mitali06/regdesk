@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch-toggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api, GITHUB, LINKEDIN, type AskResponse } from "@/lib/api";
+import { api, GITHUB, LINKEDIN, TAGLINE, type AskResponse } from "@/lib/api";
 import type { Route } from "@/lib/hooks";
 
 const EXAMPLES = [
@@ -46,8 +46,9 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
         <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Exact answers from regulated documents, <span className="text-primary">cited every time</span>, and measured on every change.
         </h1>
-        <p className="text-muted-foreground mt-4 max-w-3xl text-pretty">
-          RegDesk answers only from your credit policies and insurance contracts, cites the passage behind every claim, and refuses when the documents don't cover the question.
+        <p className="text-primary mt-4 max-w-3xl font-medium text-pretty">{TAGLINE}</p>
+        <p className="text-muted-foreground mt-2 max-w-3xl text-pretty">
+          GroundedRAG answers only from your credit policies and insurance contracts, cites the passage behind every claim, and refuses when the documents don't cover the question.
           A layered eval suite scores retrieval, answer quality, refusals and safety on a human-reviewed golden set, so its reliability is a number, not a promise.
         </p>
         <TrustStrip go={go} />
@@ -104,7 +105,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
         <h2 className="text-primary mb-2 text-xs font-semibold tracking-wide uppercase">Why it matters</h2>
         <p className="text-pretty">
           In regulated work a decision turns on what a <b>specific clause actually says</b>, and on which version is in force.
-          A general chatbot answers from memory and can't show its work. RegDesk treats the documents as the source of truth: it answers only from them,
+          A general chatbot answers from memory and can't show its work. GroundedRAG treats the documents as the source of truth: it answers only from them,
           cites the passage, prefers the current amendment over the policy it replaces, and refuses when the documents are silent.
         </p>
       </section>
@@ -138,7 +139,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
       <section className="bg-sidebar text-sidebar-foreground rounded-xl p-6">
         <h2 className="text-lg font-semibold text-white">Built to run where the sensitive data lives</h2>
         <p className="mt-2 max-w-3xl text-sm">
-          RegDesk ships as a REST API and an MCP server, Dockerized and CI-tested. Every pull request is gated on retrieval and safety evals, and a weekly full run grades answers with Claude and commits the results to the repo.
+          GroundedRAG ships as a REST API and an MCP server, Dockerized and CI-tested. Every pull request is gated on retrieval and safety evals, and a weekly full run grades answers with Claude and commits the results to the repo.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {[[Server, "REST API"], [Workflow, "MCP server"], [Container, "Docker"], [FlaskConical, "Eval-gated CI"], [Bot, "Claude, with refusal fallback"]].map(([Icon, t]) => {
@@ -209,7 +210,7 @@ function Comparison() {
                       : "The loaded policy never mentions cyber. The answer is fabricated."}</p>
                   </div>
                   <div className="border-primary/30 bg-primary/[0.03] space-y-2 rounded-lg border p-4">
-                    <div className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="text-primary size-4" /> RegDesk</div>
+                    <div className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="text-primary size-4" /> GroundedRAG</div>
                     {yes
                       ? <Badge variant="success"><Check /> Grounded and cited</Badge>
                       : <Badge variant="warning"><Ban /> Refused: not in the documents</Badge>}

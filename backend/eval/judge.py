@@ -15,7 +15,7 @@ import os
 from typing import Callable
 
 JUDGE_PROMPT_VERSION = "v1"
-JUDGE_MODEL = os.getenv("REGDESK_JUDGE_MODEL", "claude-opus-5-5")
+JUDGE_MODEL = os.getenv("GROUNDEDRAG_JUDGE_MODEL") or os.getenv("REGDESK_JUDGE_MODEL", "claude-opus-5-5")
 
 JUDGE_SYSTEM = """You grade answers from a document question-answering assistant.
 

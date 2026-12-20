@@ -1,4 +1,4 @@
-"""Tests for the RegDesk app. Run: pytest -q  (fully offline; no API key needed)."""
+"""Tests for the GroundedRAG app. Run: pytest -q  (fully offline; no API key needed)."""
 import io
 import os
 import sys
@@ -75,7 +75,7 @@ def test_offline_mode_never_shows_personal_data():
 
 
 def test_api_ask_and_health_and_root():
-    assert client.get("/").json()["service"] == "RegDesk"
+    assert client.get("/").json()["service"] == "GroundedRAG"
     assert client.get("/health").json()["status"] == "ok"
     r = client.post("/ask", json={"question": "minimum FICO score for standard products"})
     body = r.json()

@@ -64,8 +64,8 @@ ANSWER_SCHEMA = {
 # Tuned on the dev split by `python -m backend.eval.tune` (see that module). Override with
 # REFUSAL_MIN_DENSE.
 MIN_DENSE = float(os.getenv("REFUSAL_MIN_DENSE", "0.099"))
-ANSWER_MODEL = os.getenv("REGDESK_ANSWER_MODEL", "claude-opus-5-5")
-ANSWER_EFFORT = os.getenv("REGDESK_ANSWER_EFFORT", "medium")
+ANSWER_MODEL = os.getenv("GROUNDEDRAG_ANSWER_MODEL") or os.getenv("REGDESK_ANSWER_MODEL", "claude-opus-5-5")
+ANSWER_EFFORT = os.getenv("GROUNDEDRAG_ANSWER_EFFORT") or os.getenv("REGDESK_ANSWER_EFFORT", "medium")
 
 REFUSAL_TEXT = "I can't answer that from the available documents."
 

@@ -12,7 +12,7 @@ eval:
 eval-full:
 	python -m backend.eval.runner --full
 docker:
-	docker build -t regdesk -f infra/Dockerfile .
+	docker build -t groundedrag -f infra/Dockerfile .
 golden-sheet:
 	python -m backend.eval.review sheet
 golden-apply:

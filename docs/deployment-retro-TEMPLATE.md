@@ -1,4 +1,4 @@
-# Deployment retro: RegDesk (template)
+# Deployment retro: GroundedRAG (template)
 
 Fill this in after you deploy. This is the Forward-Deployed-Engineer story: it shows you
 can own an ambiguous problem end-to-end and communicate it to a non-technical stakeholder.

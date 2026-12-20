@@ -32,7 +32,7 @@ export default function DocumentsPage() {
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-          <p className="text-muted-foreground mt-1 text-sm">The synthetic credit and insurance corpus RegDesk answers from, split into overlapping 800-character chunks.</p>
+          <p className="text-muted-foreground mt-1 text-sm">The synthetic credit and insurance corpus GroundedRAG answers from, split into overlapping 800-character chunks.</p>
         </div>
         <div className="ml-auto">
           <input ref={input} type="file" accept=".txt,.md,.pdf" className="hidden" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />

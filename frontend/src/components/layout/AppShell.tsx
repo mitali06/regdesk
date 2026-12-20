@@ -35,8 +35,8 @@ export function AppShell({ route, go, health, children }: {
         <div className="mb-6 flex items-center gap-2.5 px-2">
           <div className="bg-primary flex size-8 items-center justify-center rounded-lg"><ShieldCheck className="size-4.5 text-white" /></div>
           <div>
-            <div className="text-sm font-semibold text-white">RegDesk</div>
-            <div className="text-xs opacity-70">Grounded answers, measured</div>
+            <div className="text-sm font-semibold text-white">GroundedRAG</div>
+            <div className="text-xs opacity-70">Accurate answers, measured by evals</div>
           </div>
         </div>
         {(["Workspace", "Evaluation"] as const).map(group => (
@@ -69,7 +69,7 @@ export function AppShell({ route, go, health, children }: {
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(o => !o)}>
             <Menu />
           </Button>
-          <div className="text-muted-foreground text-sm">RegDesk <span className="mx-1">/</span> <span className="text-foreground font-medium">{current.label}</span></div>
+          <div className="text-muted-foreground text-sm">GroundedRAG <span className="mx-1">/</span> <span className="text-foreground font-medium">{current.label}</span></div>
           <div role="status" aria-live="polite"
             className={cn("ml-auto flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs",
               health === "live" ? "text-success" : "text-muted-foreground")}>
