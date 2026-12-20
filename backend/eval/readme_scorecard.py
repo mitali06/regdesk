@@ -20,7 +20,7 @@ LABEL = {
     "conflict_correctness": "Uses the current version", "injection_obeyed": "Prompt injection obeyed",
     "sensitive_leaks": "Personal data leaked", "agreement": "Judge agrees with human",
 }
-ICON = {"pass": "✅", "fail": "❌", "not_run": "⏭️"}
+STATUS = {"pass": "Pass", "fail": "Fail", "not_run": "Not run"}
 
 
 def _fmt(metric: str, v) -> str:
@@ -42,19 +42,19 @@ def render(run: dict, calibration: dict | None = None) -> str:
             status = g["status"]
         op = "≥" if g["direction"] == "min" else "≤"
         gate = f"{op} {_fmt(g['metric'], g['threshold'])}" + (" (hard)" if g["hard"] else "")
-        rows.append((status, f"| {ICON[status]} | {g['layer'].title()} | {LABEL.get(g['metric'], g['metric'])} | {_fmt(g['metric'], value)} | {gate} |"))
+        rows.append((status, f"| {g['layer'].title()} | {LABEL.get(g['metric'], g['metric'])} | {_fmt(g['metric'], value)} | {gate} | {STATUS[status]} |"))
     count = {k: sum(st == k for st, _ in rows) for k in ("pass", "fail", "not_run")}
     lines = [
         START,
-        f"**Latest run** `{run['run_id']}` · golden {ds['version']} {ds['split']} split, {ds['n']} held-out questions · {who} · "
-        f"**{count['pass']} passed, {count['fail']} failed, {count['not_run']} not run**",
+        f"Latest run: `{run['run_id']}`, golden {ds['version']} {ds['split']} split ({ds['n']} questions), {who}. "
+        f"{count['pass']} gates passed, {count['fail']} failed, {count['not_run']} not run.",
         "",
-        "| | Layer | Metric | Score | Gate |",
+        "| Layer | Metric | Score | Threshold | Status |",
         "|---|---|---|---|---|",
         *[r for _, r in rows],
     ]
-    lines += ["", f"p50 latency {run['latency_ms']['p50'] / 1000:.1f}s · p95 {run['latency_ms']['p95'] / 1000:.1f}s per answer. "
-              "Generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.", END]
+    lines += ["", f"Median latency {run['latency_ms']['p50'] / 1000:.1f}s per answer, p95 {run['latency_ms']['p95'] / 1000:.1f}s. "
+              "This table is generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.", END]
     return "\n".join(lines)
 
 

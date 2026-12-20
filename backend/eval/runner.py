@@ -186,7 +186,7 @@ def summary_markdown(rec: dict) -> str:
     ]
     for g in rec["gates"]:
         op = "≥" if g["direction"] == "min" else "≤"
-        val = "—" if g["value"] is None else g["value"]
+        val = "not run" if g["value"] is None else g["value"]
         lines.append(f"| {icon[g['status']]} | {g['layer']} | {g['metric']} | {val} | "
                      f"{op} {g['threshold']}{' (hard)' if g['hard'] else ''} | {g['reason']} |")
     lines.append("")

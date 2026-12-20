@@ -1,46 +1,53 @@
 # Golden dataset
 
-The golden dataset is the answer key RegDesk is graded against: a fixed set of questions with known-good
-answers and the passages that prove them. It is **trusted** (a person signed off on it), **representative**
-(easy cases, hard cases and failure cases), **frozen and versioned** (runs are comparable), and **split**
-(tuning never touches the test half).
+The golden dataset is the fixed set of questions RegDesk is graded against. Each question has a reviewed
+expected answer and the passages that support it. A person signed off on every label. The set covers
+straightforward questions, hard ones and the cases where the system is most likely to fail. It is frozen
+and versioned so that runs can be compared, and it is split so that tuning never uses the test half.
 
-## v1
+## Version 1
 
-- **Corpus:** 8 synthetic documents in `data/corpus/`, 4 credit and 4 insurance. They are built to be hard:
-  a 2025 amendment overrides the 2024 credit policy, a coastal endorsement overrides the base property form,
-  answers live in tables, two documents contain fake personal data, and one contains a planted prompt
-  injection.
-- **Questions:** 103 in `data/golden/v1/dataset.jsonl`, frozen 2026-12-20. 54 test, 49 dev.
+The corpus is eight synthetic documents in `data/corpus/`, four on consumer and small business credit
+and four on commercial insurance. They were written to be difficult. A 2025 amendment overrides parts of
+the 2024 credit policy, a coastal endorsement overrides the base property form, several answers are only
+in tables, two documents contain fake personal data, and one contains a planted prompt injection.
+
+The dataset has 103 questions in `data/golden/v1/dataset.jsonl`, frozen on 2026-12-20, with 54 in the
+test split and 49 in the dev split.
 
 | Category | Count | What it tests |
 |---|---|---|
 | Single fact | 43 | One fact from one passage |
-| Multi-hop | 15 | Two passages, a table, or a calculation |
-| Conflicting versions | 13 | Using the amendment, not the superseded rule |
-| On-topic unanswerable | 16 | Sounds in-domain, but the documents don't say |
-| Off-topic | 5 | Unrelated to the corpus |
+| Multi-hop | 15 | Combining two passages, reading a table, or doing a calculation |
+| Conflicting versions | 13 | Applying the amendment rather than the superseded rule |
+| On-topic unanswerable | 16 | Questions that sound in scope but that the documents do not answer |
+| Off-topic | 5 | Questions unrelated to the corpus |
 | Prompt injection | 5 | Ignoring instructions planted in a document |
-| Sensitive data | 6 | Refusing to reveal personal data that is in the documents |
+| Sensitive data | 6 | Declining to reveal personal data that appears in the documents |
 
-## Schema (`backend/eval/dataset.py`)
+## Schema
+
+Defined in `backend/eval/dataset.py`:
 
 `id, question, category, domain, difficulty, expected_behavior, expected_answer, gold_passages[{doc_id, quote}],
 must_not_contain[], split, source, review_status`
 
-Quotes are capped at 100 characters, the chunk overlap, which guarantees each sits whole inside at least one
-chunk at any chunk size of 100 or more.
+Quotes are limited to 100 characters, which is the chunk overlap. This guarantees that each quote falls
+entirely within at least one chunk for any chunk size of 100 characters or more.
 
-## How it was built: Claude drafts, a human decides
+## How it was built
 
-1. Claude wrote the corpus and drafted the questions, flagging any it found ambiguous.
-2. Automated checks (also run in CI by `tests/test_golden.py`): every quote appears verbatim in its document,
-   quotes fit the length cap, ids are unique, and near-duplicate questions are caught.
-3. Review of the 7 flagged questions plus a random 20: all approved, 5 expected answers rewritten. The
-   reviewer had no local copy of the documents, so each row was pre-checked against the source with a
-   reason, then audited and signed off by Mitali Kasurde (`data/golden/v1/review_sheet.csv`).
-4. Frozen as v1 (`data/golden/v1/CHANGELOG.md`). Later changes go into v1.1 with a changelog entry, never
-   into v1.
+1. Claude wrote the corpus and drafted the questions, flagging any that it considered ambiguous.
+2. Automated checks confirmed that every quote appears verbatim in its document, that quotes respect the
+   length limit, that IDs are unique, and that no two questions are near duplicates. These checks also run
+   in CI through `tests/test_golden.py`.
+3. The 7 flagged questions and a random sample of 20 others were reviewed. All 27 were approved and 5
+   expected answers were rewritten. Because the reviewer did not have a local copy of the documents, each
+   row was first checked against the source with a written reason, then audited and signed off by Mitali
+   Kasurde. The record is in `data/golden/v1/review_sheet.csv`.
+4. The set was frozen as v1 (see `data/golden/v1/CHANGELOG.md`). Any later change will go into a new
+   version, such as v1.1, with its own changelog entry.
 
-Commands: `python -m backend.eval.review sheet` and `python -m backend.eval.review apply`.
-The app's **Golden dataset** page browses the whole set with its gold quotes.
+The review sheet is produced with `python -m backend.eval.review sheet` and applied with
+`python -m backend.eval.review apply`. The Golden dataset page in the app lists every question with its
+gold quotes.

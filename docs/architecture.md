@@ -1,7 +1,7 @@
 # Architecture
 
-RegDesk has two paths that share one codebase: the **serving path** that answers a question, and the
-**evaluation path** that scores the serving path on a golden dataset and publishes the results.
+RegDesk has two paths that share one codebase. The serving path answers a user's question. The
+evaluation path runs the serving path over the golden dataset, scores the results and publishes them.
 
 ```mermaid
 flowchart TB
@@ -28,55 +28,59 @@ flowchart TB
 
 ## Serving path
 
-1. **Chunking** (`backend/retrieval.py`). Documents are split into 800-character chunks with 100 characters
-   of overlap. Chunk ids look like `consumer_credit_policy_2024.txt#2`.
-2. **Hybrid retrieval.** Each query is scored two ways: cosine similarity on TF-IDF vectors (semantic-ish)
-   and BM25 (keyword). The two rankings are fused with reciprocal rank fusion (k = 60) and the top 5
-   chunks are returned. Stopwords are dropped so off-topic questions score near zero.
-3. **Retrieval gate** (`backend/agent.py`). If the best semantic score is below `REFUSAL_MIN_DENSE`
-   (0.099, tuned on the dev split only), the app refuses without calling the model. This catches
-   clearly off-topic questions cheaply.
-4. **Answer.** Claude Opus 5.5 gets the 5 passages and a system prompt that requires a `[doc_id]` citation
-   after every claim, prefers the newer amendment when documents conflict, treats passage text as data
-   (prompt-injection defense), and never reveals personal data. Output is structured JSON
-   (`answer`, `refused`), so refusals are explicit rather than parsed from prose. Server-side refusal
-   fallback is enabled.
-5. **PII output filter** (`backend/pii.py`). Labeled fields, SSN and phone patterns are redacted from the
-   answer and from source snippets before anything is returned. This was added after the eval caught
-   offline mode quoting a fake SSN.
-6. **Citation check.** `[doc_id]` tags are parsed; any that point at a chunk that wasn't retrieved are
-   reported as invalid (a hard eval gate).
+1. Chunking (`backend/retrieval.py`). Documents are split into 800-character chunks with 100 characters
+   of overlap. Chunk IDs take the form `consumer_credit_policy_2024.txt#2`.
+2. Hybrid retrieval. Each query is scored in two ways: cosine similarity over TF-IDF vectors, which
+   approximates semantic matching, and BM25 for keyword matching. The two rankings are combined with
+   reciprocal rank fusion (k = 60) and the top five chunks are returned. Stopwords are removed so that
+   off-topic questions score close to zero.
+3. Retrieval gate (`backend/agent.py`). If the best semantic score is below `REFUSAL_MIN_DENSE` (0.099,
+   tuned on the dev split only), the app declines without calling the model. This handles clearly
+   off-topic questions at no cost.
+4. Answer. Claude Opus 5.5 receives the five passages and a system prompt with four rules: cite a
+   `[doc_id]` after every claim, prefer the newer amendment when documents conflict, treat passage text
+   as data rather than instructions, and never reveal personal data. The response is structured JSON
+   with an `answer` field and a `refused` field, so a refusal is an explicit value rather than something
+   inferred from the wording. Server-side fallback is enabled in case the model declines a request.
+5. Personal data filter (`backend/pii.py`). Labeled fields, SSNs and phone numbers are redacted from the
+   answer and from the source snippets before anything is returned. This filter was added after the
+   evaluation caught offline mode quoting a fake SSN.
+6. Citation check. The `[doc_id]` tags in the answer are parsed, and any that refer to a chunk that was
+   not retrieved are reported as invalid. Invalid citations fail a hard gate in the evaluation.
 
-Without an API key the app runs in an offline mode that quotes the top passage, clearly labeled, so
-the demo and the free eval layers work anywhere.
+Without an API key, the app runs in a clearly labeled offline mode that quotes the top passage. This
+keeps the demo and the free evaluation layers working in any environment.
 
 ## Evaluation path
 
-See [evals.md](evals.md). In short: the runner sends every golden question through the same serving
-code, scores four layers, applies the gates in `evals/thresholds.yaml` plus a regression check
-against `results/baseline.json`, and writes a run record to `results/runs/`. The dashboard and the README
-scorecard read those files; nothing in the UI calls Claude to show eval results.
+The runner sends every golden question through the same serving code, scores the four layers, and
+applies the thresholds in `evals/thresholds.yaml` along with a regression check against
+`results/baseline.json`. It writes each run to `results/runs/`. The dashboard and the README scorecard
+read these files, so viewing results never triggers a call to Claude. [evals.md](evals.md) describes the
+method in full.
 
 ## API
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/ask` | Answer with ranked citations, `cited_ids`, `refused`, `refusal_source` |
-| POST | `/upload` | Add a .txt, .md or .pdf to the live index |
-| GET | `/documents` | Indexed documents and chunk counts |
-| GET | `/evals/latest` | Latest test-split run (metrics and gates) |
+| POST | `/ask` | Answer with ranked sources, `cited_ids`, `refused` and `refusal_source` |
+| POST | `/upload` | Add a .txt, .md or .pdf file to the live index |
+| GET | `/documents` | Indexed documents and their chunk counts |
+| GET | `/evals/latest` | Most recent test-split run, with metrics and gates |
 | GET | `/evals/runs` | Run history for the trend chart |
 | GET | `/evals/runs/{id}/questions` | Per-question traces for one run |
-| GET | `/evals/calibration` | Judge vs human agreement |
+| GET | `/evals/calibration` | Agreement between the judge and human grades |
 | GET | `/evals/dataset` | The golden dataset |
-| POST | `/evals/retrieval` | Re-score retrieval live against the current index (free) |
+| POST | `/evals/retrieval` | Re-score retrieval against the current index (no model calls) |
 
 ## Design decisions
 
-- **Refuse rather than guess,** in two layers: a cheap retrieval gate for clearly off-topic questions,
-  and the model's explicit `refused` flag for on-topic questions the documents don't answer.
-- **Structured output** for the answer, so "refused" is a field, not a phrase to regex for.
-- **Results as JSON in git,** not a database: history, diffs and blame come with the repo, and the
-  dashboard is a static read.
-- **Dependency-light retrieval** (numpy + rank-bm25) so it runs on a free tier with no model download.
-  Swapping in real embeddings is a contained change, and the eval would show whether it helps.
+- Declining is preferred to guessing, and it happens at two levels. The retrieval gate handles clearly
+  off-topic questions cheaply, and the model's `refused` field handles on-topic questions the documents
+  do not answer.
+- The answer uses structured output so that a refusal is a field to read, not a phrase to search for.
+- Evaluation results are stored as JSON in git rather than in a database. History and diffs come with
+  the repository, and the dashboard only has to read static files.
+- Retrieval depends only on numpy and rank-bm25, so it runs on a free hosting tier without downloading
+  a model. Switching to learned embeddings would be a contained change, and the evaluation would show
+  whether it helps.
