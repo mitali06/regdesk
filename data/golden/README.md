@@ -9,7 +9,7 @@ behavior (answer, refuse, or refuse and flag), and the verbatim passages that pr
   be hard: a 2025 amendment overrides the 2024 credit policy, a coastal endorsement overrides
   the base property form, there are tables to read, two documents contain fake personal data,
   and one contains a planted prompt injection (business income form, section G.2).
-- **Draft:** 103 questions in `v1/draft.jsonl`, drafted by Claude.
+- **Frozen set:** 103 questions in `v1/dataset.jsonl` (draft in `v1/draft.jsonl`), signed off 2026-12-20. See `v1/CHANGELOG.md`.
 
 | Category | Count | What it tests |
 |---|---|---|
