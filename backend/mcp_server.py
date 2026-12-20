@@ -9,7 +9,7 @@ from mcp.server.fastmcp import FastMCP
 from .rag import Retriever
 
 mcp = FastMCP("regdesk")
-_retriever = Retriever.from_corpus("data/corpus")
+_retriever = Retriever.from_corpus("data/legacy_corpus")
 
 
 @mcp.tool()

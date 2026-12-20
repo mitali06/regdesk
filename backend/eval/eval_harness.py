@@ -16,7 +16,7 @@ from backend.evals import run_scorecard
 
 def main() -> None:
     r = HybridRetriever()
-    r.add(load_corpus("data/corpus"))
+    r.add(load_corpus("data/legacy_corpus"))
     card = run_scorecard(r)
     print("=== RegDesk eval scorecard ===")
     print(json.dumps(card, indent=2))

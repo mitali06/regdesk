@@ -1,0 +1,32 @@
+COASTAL WINDSTORM ENDORSEMENT
+(Synthetic document created for RegDesk evaluation. Not a real insurer's endorsement.)
+
+Endorsement number: CWE-2025
+Modifies: Commercial Property Insurance Policy, Form CPP-100
+Effective for policies issued or renewed on or after April 1, 2025
+
+1. Where This Endorsement Applies
+1.1 This endorsement applies to locations in Coastal Tier 1 counties, defined as counties with any shoreline on the Atlantic Ocean or the Gulf of Mexico.
+1.2 For locations outside Coastal Tier 1 counties, Form CPP-100 applies without change.
+
+2. Named-Storm Deductible (replaces CPP-100 Section III.2 for Tier 1 locations)
+2.1 For locations in Coastal Tier 1 counties, the named-storm deductible is 10% of the total insured value, subject to a minimum of $50,000.
+
+3. Hail Deductible Schedule (replaces CPP-100 Section III.4 for Tier 1 locations)
+
+Total insured value at location | Hail deductible
+Up to $1,000,000                | 2% of total insured value
+$1,000,001 to $5,000,000        | 3% of total insured value
+Over $5,000,000                 | 5% of total insured value
+
+3.1 The minimum hail deductible for Tier 1 locations is $15,000.
+
+4. Wind-Driven Rain (modifies CPP-100 Section II.5)
+4.1 Wind-driven rain entering through an opening not created by the wind is covered up to $50,000 per occurrence, provided the building had storm shutters or impact-rated windows installed at the time of loss.
+
+5. Mitigation Credit
+5.1 Locations with a roof certified to the FORTIFIED Roof standard receive a 15% reduction in the windstorm portion of the premium.
+5.2 The insured must provide the certificate within 60 days of the policy start date to receive the credit.
+
+6. Flood
+6.1 This endorsement does not add flood coverage. The flood exclusion in CPP-100 Section II.1 continues to apply.

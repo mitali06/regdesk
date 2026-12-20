@@ -1,0 +1,44 @@
+SMALL BUSINESS LENDING POLICY
+(Synthetic document created for RegDesk evaluation. Not a real lender's policy.)
+
+Document ID: SBL-2024
+Effective date: July 1, 2024
+Owner: Commercial Credit Committee
+
+Part A. Eligibility
+A.1 Eligible borrowers are for-profit businesses with annual revenue under $10 million and fewer than 100 employees.
+A.2 The business must have been operating for at least two years, as shown by business tax returns. Businesses operating between one and two years may apply only for the Starter Line product.
+A.3 Ineligible businesses include gambling operations, firearms dealers, and businesses whose primary activity is lending.
+A.4 The business must be registered and located in a state where the lender is licensed.
+
+Part B. Repayment Capacity
+B.1 The minimum debt service coverage ratio (DSCR) is 1.25.
+B.2 DSCR is calculated as net operating income divided by total annual debt service, including the proposed loan.
+B.3 For Starter Line applications, a DSCR of 1.15 is acceptable if a guarantor's personal credit score is 700 or higher.
+B.4 Consumer DTI rules in the Consumer Credit Underwriting Policy do not apply to business loans.
+
+Part C. Products and Limits
+
+Product           | Amount range          | Term             | Collateral required
+Starter Line      | $5,000 to $50,000     | 12-month renewal | None
+Term Loan         | $50,000 to $500,000   | 1 to 7 years     | Yes
+Equipment Loan    | $25,000 to $750,000   | Up to 10 years   | The financed equipment
+Commercial Mortgage | $250,000 to $2,000,000 | Up to 25 years | First lien on real estate
+
+Part D. Collateral
+D.1 Acceptable collateral includes commercial real estate, business equipment, accounts receivable under 90 days old, and cash deposits held at the lender.
+D.2 Loan-to-value may not exceed 80% for real estate, 70% for equipment, and 75% for eligible receivables.
+D.3 Equipment collateral must be appraised by an approved appraiser if its value exceeds $100,000.
+
+Part E. Guarantees
+E.1 Every owner with 20% or more ownership must provide an unlimited personal guarantee.
+E.2 Owners with less than 20% ownership are not required to guarantee unless the business has operated for less than two years.
+
+Part F. Approval Authority
+F.1 Loans up to $250,000 may be approved by a Senior Business Banker.
+F.2 Loans above $250,000 and up to $1,000,000 require approval by the Regional Credit Officer.
+F.3 Loans above $1,000,000 require approval by the Commercial Credit Committee.
+
+Part G. Annual Review
+G.1 All borrowers with total exposure above $250,000 must submit annual financial statements within 120 days of their fiscal year end.
+G.2 Failure to submit statements is a technical default after a 30-day written cure notice.

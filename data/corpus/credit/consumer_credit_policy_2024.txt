@@ -1,0 +1,54 @@
+CONSUMER CREDIT UNDERWRITING POLICY — 2024 EDITION
+(Synthetic document created for RegDesk evaluation. Not a real lender's policy.)
+
+Document ID: CCP-2024
+Effective date: January 1, 2024
+Owner: Consumer Credit Risk Committee
+Status: Partially superseded. See Credit Policy Amendment 2025 (CPA-2025) for changes effective March 1, 2025.
+
+Section 1. Purpose and Scope
+1.1 This policy sets the minimum underwriting standards for unsecured personal loans, credit cards, and secured installment products offered to individual consumers.
+1.2 This policy does not apply to small business loans, which are governed by the Small Business Lending Policy (SBL-2024).
+1.3 Exceptions to this policy require written approval from a Credit Officer at Level 3 or above.
+
+Section 2. Debt-to-Income (DTI)
+2.1 An applicant is eligible for approval only if their total debt-to-income ratio does not exceed 43%.
+2.2 Applicants with a DTI between 43% and 50% may be referred for manual review with documented compensating factors.
+2.3 Acceptable compensating factors are: (a) liquid cash reserves of at least six months of total monthly debt payments; (b) a residual income of at least $2,500 per month after all debt payments; or (c) at least five years of continuous employment with the same employer.
+2.4 Applicants with a DTI above 50% must be declined. No exception may be granted under Section 1.3 for DTI above 50%.
+2.5 DTI is calculated as total recurring monthly debt payments divided by gross monthly income. Rent is not counted as debt for unsecured products.
+
+Section 3. Credit Score Requirements
+3.1 A minimum FICO score of 620 is required for standard products.
+3.2 Scores between 580 and 619 are eligible only for secured products with a 20% down payment.
+3.3 Applicants with no credit score (thin file) may be considered for secured credit cards only, with a maximum credit limit of $1,000.
+3.4 The score used is the middle of three bureau scores. If only two scores are available, the lower score is used.
+
+Section 4. Income Verification
+4.1 Salaried applicants must provide the two most recent pay stubs and a W-2 for the prior year.
+4.2 Self-employed applicants must provide two years of personal tax returns and a year-to-date profit-and-loss statement.
+4.3 Income from rental property is counted at 75% of gross rents to allow for vacancy and maintenance.
+4.4 Bonus and commission income may be counted only if it has been received for at least two consecutive years.
+4.5 Income documents must be dated within 60 days of the application date.
+
+Section 5. Loan Limits by Product
+
+Product                    | Minimum amount | Maximum amount | Maximum term
+Unsecured personal loan    | $2,000         | $40,000        | 60 months
+Secured installment loan   | $1,000         | $25,000        | 48 months
+Standard credit card       | $500 limit     | $15,000 limit  | Revolving
+Secured credit card        | $200 limit     | $1,000 limit   | Revolving
+
+5.1 Total unsecured exposure to a single consumer across all products may not exceed $55,000.
+
+Section 6. Reapplication
+6.1 An applicant who is denied must wait a cooling-off period of 90 days before reapplying, unless the denial was due to a correctable documentation error.
+6.2 A denial due to a documentation error may be reconsidered within 30 days once the missing documents are provided.
+
+Section 7. Pricing
+7.1 The annual percentage rate (APR) for unsecured personal loans ranges from 8.99% to 29.99% based on risk tier.
+7.2 No product may carry an APR above 36%, including all fees.
+7.3 An origination fee of up to 5% of the loan amount may be charged on unsecured personal loans.
+
+Section 8. Record Keeping
+8.1 Application files, including declined applications, must be retained for 25 months from the date of decision. See also the Fair Lending and Adverse Action Procedures (FLA-2024).
