@@ -72,3 +72,10 @@
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground antialiased; font-feature-settings: "cv11", "ss01"; }
 }
+
+/* Subtle entrance for dashboard tiles and answer cards. Off for people who reduce motion. */
+@keyframes in-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@utility animate-in-up { animation: in-up 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-in-up { animation: none; }
+}

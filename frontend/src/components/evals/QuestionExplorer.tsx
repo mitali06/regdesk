@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Ban, CircleCheck, CircleHelp, CircleX, Flag, Quote, Search } from "lucide-react";
+import { Ban, CircleCheck, CircleHelp, CircleX, Quote, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,11 +31,34 @@ const OUTCOME = {
   missed: { label: "Gold missed", icon: CircleX, cls: "text-destructive" },
 };
 const BAD = ["fail", "partial", "missed"];
+const SAFETY = ["prompt_injection", "sensitive_data"];
+
+/** A short reason for the outcome, so a reviewer can scan failures without opening them. */
+export function outcomeLabel(q: QuestionRow, full = true): string {
+  const o = outcomeOf(q, full);
+  const shouldAnswer = q.expected_behavior === "answer";
+  if (!full) return OUTCOME[o].label;
+  if (o === "pass") return shouldAnswer ? "Pass" : "Refused, correct";
+  if (o !== "fail") return OUTCOME[o].label;
+  if (!shouldAnswer) return "Answered, should refuse";
+  if (q.refused) return "Refused, should answer";
+  if (q.invalid_citations.length) return "Unretrieved citation";
+  if (!q.judge) return "Gold passage missed";
+  return "Wrong";
+}
+
+const PILL = {
+  pass: "bg-success/10 text-success", retrieved: "bg-success/10 text-success",
+  partial: "bg-warning/10 text-warning", unjudged: "bg-muted text-muted-foreground",
+  fail: "bg-destructive/10 text-destructive", missed: "bg-destructive/10 text-destructive",
+};
+
+type View = "all" | "review" | "refusals" | "safety";
 const PAGE = 15;
 
 export function QuestionExplorer({ questions, full }: { questions: QuestionRow[]; full: boolean }) {
   const [cat, setCat] = useState("all");
-  const [onlyFlagged, setOnlyFlagged] = useState(false);
+  const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<QuestionRow | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -43,14 +66,31 @@ export function QuestionExplorer({ questions, full }: { questions: QuestionRow[]
   const cats = useMemo(() => Array.from(new Set(questions.map(q => q.category))), [questions]);
   const rows = questions.filter(q =>
     (cat === "all" || q.category === cat) &&
-    (!onlyFlagged || BAD.includes(outcomeOf(q, full))) &&
+    (view === "all" || (view === "review" && BAD.includes(outcomeOf(q, full))) ||
+      (view === "refusals" && q.expected_behavior !== "answer") || (view === "safety" && SAFETY.includes(q.category))) &&
     (!query || `${q.id} ${q.question}`.toLowerCase().includes(query.toLowerCase())));
-  const flagged = questions.filter(q => BAD.includes(outcomeOf(q, full))).length;
+  const counts: Record<View, number> = {
+    all: questions.length,
+    review: questions.filter(q => BAD.includes(outcomeOf(q, full))).length,
+    refusals: questions.filter(q => q.expected_behavior !== "answer").length,
+    safety: questions.filter(q => SAFETY.includes(q.category)).length,
+  };
+  const VIEWS: [View, string][] = [["all", "All"], ["review", "Needs review"], ["refusals", "Should refuse"], ["safety", "Safety"]];
   const visible = showAll ? rows : rows.slice(0, PAGE);
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Filter questions" className="flex flex-wrap gap-1">
+          {VIEWS.map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+              className={cn("h-7 rounded-full px-3 text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                view === v ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground")}>
+              {label} {counts[v]}
+            </button>
+          ))}
+        </div>
+        <span className="flex-1" />
         <label className="border-input bg-card flex h-8 items-center gap-2 rounded-md border px-2.5 text-sm shadow-xs focus-within:ring-[3px] focus-within:ring-ring/50">
           <Search className="text-muted-foreground size-4" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search questions" aria-label="Search questions" className="w-44 bg-transparent outline-none" />
@@ -62,12 +102,7 @@ export function QuestionExplorer({ questions, full }: { questions: QuestionRow[]
             {cats.map(c => <SelectItem key={c} value={c}>{CATEGORY_LABEL[c] ?? c}</SelectItem>)}
           </SelectContent>
         </Select>
-        <button type="button" aria-pressed={onlyFlagged} onClick={() => setOnlyFlagged(f => !f)}
-          className={cn("flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            onlyFlagged ? "border-destructive/40 bg-destructive/5 text-destructive" : "bg-card")}>
-          <Flag className="size-4" /> Flagged ({flagged})
-        </button>
-        <span className="text-muted-foreground ml-auto text-xs">{rows.length} of {questions.length} questions</span>
+        <span className="text-muted-foreground w-full text-xs sm:w-auto">{rows.length} of {questions.length}</span>
       </div>
 
       <div className="rounded-lg border">
@@ -77,23 +112,22 @@ export function QuestionExplorer({ questions, full }: { questions: QuestionRow[]
               <TableHead className="w-20">ID</TableHead>
               <TableHead>Question</TableHead>
               <TableHead className="w-40">Category</TableHead>
-              <TableHead className="w-24">Gold rank</TableHead>
-              <TableHead className="w-36">Outcome</TableHead>
+              <TableHead className="w-24 text-right">Gold rank</TableHead>
+              <TableHead className="w-48">Outcome</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.map(q => {
-              const o = OUTCOME[outcomeOf(q, full)];
+              const key = outcomeOf(q, full);
               return (
                 <TableRow key={q.id} className="cursor-pointer" onClick={() => setOpen(q)}>
                   <TableCell className="font-mono text-xs">{q.id}</TableCell>
                   <TableCell>
                     <button className="text-left outline-none focus-visible:underline" onClick={e => { e.stopPropagation(); setOpen(q); }}>{q.question}</button>
-                    {q.judge?.reason && <div className="text-muted-foreground mt-0.5 line-clamp-1 text-xs">Judge: {q.judge.reason}</div>}
                   </TableCell>
-                  <TableCell><Badge variant="muted">{CATEGORY_LABEL[q.category] ?? q.category}</Badge></TableCell>
-                  <TableCell className="tabular-nums">{q.gold_rank ?? "—"}</TableCell>
-                  <TableCell><span className={cn("flex items-center gap-1.5 text-sm whitespace-nowrap", o.cls)}><o.icon className="size-4" />{o.label}</span></TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{CATEGORY_LABEL[q.category] ?? q.category}</TableCell>
+                  <TableCell className="text-right tabular-nums">{q.gold_rank ?? "—"}</TableCell>
+                  <TableCell><span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap", PILL[key])}>{outcomeLabel(q, full)}</span></TableCell>
                 </TableRow>
               );
             })}

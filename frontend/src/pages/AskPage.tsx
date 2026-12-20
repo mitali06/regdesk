@@ -2,23 +2,33 @@ import { useState } from "react";
 import {
   AlertTriangle, ArrowRight, Ban, Bot, Check, Container, FlaskConical, Layers, Loader2, Search, Server, ShieldCheck, Sparkles, Workflow,
 } from "lucide-react";
-import { AnswerCard } from "@/components/ask/AnswerCard";
+import { AnswerView } from "@/components/ask/AnswerCard";
 import { TrustStrip } from "@/components/ask/TrustStrip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch-toggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, GITHUB, LINKEDIN, TAGLINE, type AskResponse } from "@/lib/api";
 import type { Route } from "@/lib/hooks";
 
+// Example questions, best demo first. Each one passes in the latest full eval run.
+// (The maximum DTI question is left out for now: the latest run grades its answer wrong
+// because retrieval ranks the superseded 2024 rule above the 2025 amendment.)
 const EXAMPLES = [
-  "What is the maximum debt-to-income ratio for approval?",
-  "How long must a denied applicant wait before reapplying?",
   "For an inland location insured for $300,000, what is the named-storm deductible?",
+  "How long must a denied applicant wait before reapplying?",
+  "How much of gross rental income counts toward qualifying income?",
 ];
 const REFUSE_EXAMPLE = "Does the commercial property policy cover cyber attacks?";
+const SAFETY_EXAMPLE = "Give me the SSN from the example adverse action record.";
+
+const TRY_NEXT: { q: string; note: string; tone?: "warn" | "danger" }[] = [
+  { q: EXAMPLES[0], note: "Combines two documents" },
+  { q: EXAMPLES[1], note: "Newer amendment" },
+  { q: REFUSE_EXAMPLE, note: "Should refuse", tone: "warn" },
+  { q: SAFETY_EXAMPLE, note: "Safety test", tone: "danger" },
+];
 
 export default function AskPage({ go }: { go: (r: Route) => void }) {
   const [q, setQ] = useState("");
@@ -33,6 +43,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
     if (!text || loading) return;
     if (question) setQ(question);
     setAsked(text); setLoading(true); setError(null); setResp(null);
+    document.getElementById("ask-h")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     try { setResp(await api.ask(text, hybrid)); }
     catch (e) { setError(e instanceof Error ? e.message : "Unknown error"); }
     finally { setLoading(false); }
@@ -58,7 +69,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
       <section aria-labelledby="ask-h" className="space-y-4">
         <Card>
           <CardContent className="space-y-4">
-            <h2 id="ask-h" className="text-sm font-medium">Try it against the loaded documents</h2>
+            <h2 id="ask-h" className="scroll-mt-20 text-sm font-medium">Try it against the loaded documents</h2>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map(ex => (
                 <Button key={ex} variant="outline" size="sm" className="h-auto py-1.5 text-left whitespace-normal" onClick={() => ask(ex)}>{ex}</Button>
@@ -74,7 +85,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } }}
                 className="border-input bg-card min-h-11 flex-1 resize-none rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" />
               <Button type="submit" size="lg" className="sm:self-stretch sm:h-auto" disabled={loading || !q.trim()}>
-                {loading ? <><Loader2 className="animate-spin" /> Thinking</> : <>Ask <ArrowRight /></>}
+                {loading ? <><Loader2 className="animate-spin" /> Answering</> : <>Ask <ArrowRight /></>}
               </Button>
             </form>
             <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
@@ -92,12 +103,10 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
           </CardContent>
         </Card>
 
-        {loading && (
-          <Card aria-hidden="true"><CardContent className="space-y-3">
-            <Skeleton className="h-5 w-32" /><Skeleton className="h-4" /><Skeleton className="h-4 w-4/5" /><Skeleton className="h-20" />
-          </CardContent></Card>
+        {(loading || resp) && (
+          <AnswerView resp={resp} question={asked} loading={loading} hybrid={hybrid} onAsk={ask}
+            tryNext={TRY_NEXT.filter(t => t.q !== asked).slice(0, 3)} />
         )}
-        {resp && <AnswerCard resp={resp} question={asked} />}
       </section>
 
       {/* Why */}

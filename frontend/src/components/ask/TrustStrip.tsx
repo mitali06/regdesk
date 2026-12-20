@@ -2,10 +2,11 @@ import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { pct, shortDate } from "@/lib/format";
 import { useFetch, type Route } from "@/lib/hooks";
+import { SNAPSHOT_LATEST } from "@/lib/snapshot";
 
-/** Headline numbers from the latest saved eval run. Reads results; never calls Claude. */
+/** Headline numbers from the latest saved eval run (bundled at build time, refreshed from the API). Never calls Claude. */
 export function TrustStrip({ go }: { go: (r: Route) => void }) {
-  const { data: run } = useFetch(api.latest);
+  const { data: run } = useFetch(api.latest, [], SNAPSHOT_LATEST);
   const L = run?.layers;
   const stats = [
     { v: pct(L?.retrieval.recall_at_5), k: "of answers' source passages found in the top 5 (recall@5)" },
