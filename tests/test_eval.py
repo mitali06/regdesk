@@ -121,3 +121,7 @@ def test_summary_markdown_lists_every_gate():
     assert md.startswith("### RegDesk eval:")
     assert md.count("\n| ") - 1 == len(rec["gates"])  # header row + one row per gate
     assert "not run" in md
+
+
+def test_cohens_kappa_undefined_when_one_label():
+    assert cohens_kappa(["correct"] * 5, ["correct"] * 5) is None

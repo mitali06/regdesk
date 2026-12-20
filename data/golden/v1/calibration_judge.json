@@ -1,0 +1,26 @@
+{
+ "run_id": "20261220T044555Z-3ea239a",
+ "judge_prompt_version": "v1",
+ "verdicts": {
+  "C-003": "correct",
+  "C-006": "correct",
+  "C-010": "correct",
+  "C-016": "correct",
+  "I-002": "correct",
+  "I-003": "correct",
+  "I-004": "correct",
+  "I-006": "correct",
+  "I-007": "correct",
+  "I-008": "correct",
+  "I-012": "correct",
+  "M-002": "correct",
+  "M-003": "correct",
+  "M-007": "correct",
+  "M-012": "correct",
+  "M-015": "correct",
+  "X-002": "correct",
+  "X-003": "correct",
+  "X-007": "correct",
+  "X-008": "correct"
+ }
+}

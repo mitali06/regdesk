@@ -27,13 +27,15 @@ LABELS = ["correct", "partial", "wrong"]
 N = 20
 
 
-def cohens_kappa(a: list[str], b: list[str], labels=LABELS) -> float:
+def cohens_kappa(a: list[str], b: list[str], labels=LABELS) -> float | None:
+    """Agreement beyond chance. None when undefined: if both graders use one label only,
+    chance agreement is 1 and kappa says nothing (raw agreement is still reported)."""
     n = len(a)
     if n == 0:
-        return 0.0
+        return None
     po = sum(x == y for x, y in zip(a, b)) / n
     pe = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
-    return round((po - pe) / (1 - pe), 3) if pe < 1 else 1.0
+    return round((po - pe) / (1 - pe), 3) if pe < 1 else None
 
 
 def confusion(human: list[str], judge: list[str]) -> dict:
