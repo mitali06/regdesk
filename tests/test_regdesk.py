@@ -16,7 +16,7 @@ client = TestClient(app)
 
 def _r():
     r = HybridRetriever()
-    r.add(load_corpus("data/corpus"))
+    r.add(load_corpus("data/legacy_corpus"))
     return r
 
 

@@ -30,7 +30,9 @@ app.add_middleware(
 )
 
 retriever = HybridRetriever()
-retriever.add(load_corpus("data/corpus"))
+# The app still serves the original 3-document sample corpus. The new credit + insurance
+# corpus in data/corpus/ is wired in together with the new eval harness (build step 2).
+retriever.add(load_corpus("data/legacy_corpus"))
 
 
 class AskRequest(BaseModel):

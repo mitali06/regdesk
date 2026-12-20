@@ -1,0 +1,47 @@
+COMMERCIAL PROPERTY INSURANCE POLICY — COVERAGE FORM
+(Synthetic document created for RegDesk evaluation. Not a real insurer's policy.)
+
+Form number: CPP-100 (edition 01/2024)
+Coverage territory: United States
+
+Section I. Covered Property
+I.1 We cover direct physical loss or damage to the building and business personal property at the premises described in the Declarations.
+I.2 Business personal property includes furniture, fixtures, machinery, stock, and electronic equipment owned by the insured and used in the business.
+I.3 Electronic equipment means computers, servers, and telecommunications equipment. Coverage for electronic equipment applies only to physical damage; loss of data or software is not covered under this form.
+I.4 Property of others in the insured's care is covered up to $25,000 per occurrence.
+
+Section II. Exclusions
+II.1 We do not cover loss caused by flood, surface water, waves, or tidal water, whether or not driven by wind.
+II.2 We do not cover loss caused by earthquake, landslide, or other earth movement.
+II.3 We do not cover wear and tear, rust, mold, or gradual deterioration.
+II.4 We do not cover loss caused by war, nuclear hazard, or government seizure.
+II.5 Wind-driven rain entering through an opening not created by the wind is excluded, unless the Coastal Windstorm Endorsement (CWE-2025) applies.
+
+Section III. Deductibles
+III.1 The standard deductible is $10,000 per occurrence.
+III.2 The deductible for a named-storm event is 5% of the total insured value at the affected location, subject to a minimum of $25,000.
+III.3 A named storm is a storm system that has been given a name by the National Hurricane Center.
+III.4 The hail deductible is 2% of the total insured value, subject to a minimum of $10,000.
+III.5 If two or more deductibles apply to one occurrence, only the largest deductible applies.
+
+Section IV. Limits
+IV.1 The most we will pay for any one occurrence is the limit shown in the Declarations.
+IV.2 Debris removal is covered up to 25% of the direct loss, plus an additional $10,000.
+IV.3 Outdoor signs are covered up to $5,000 per occurrence.
+
+Section V. Duties After Loss
+V.1 The insured must give notice of a claim within 30 days of the loss.
+V.2 The insured must send a signed, sworn proof of loss within 60 days after our request.
+V.3 The insured must take reasonable steps to protect the property from further damage and keep records of the costs.
+V.4 The insured must permit us to inspect the property and examine the insured under oath.
+
+Section VI. Loss Payment
+VI.1 We will pay covered losses within 30 days after we receive the sworn proof of loss and reach agreement on the amount.
+VI.2 Losses are valued at replacement cost unless the Declarations show actual cash value.
+VI.3 Replacement cost is paid only after the property is actually repaired or replaced; until then we pay actual cash value.
+
+Section VII. Vacancy
+VII.1 If the building has been vacant for more than 60 consecutive days before the loss, we will not pay for vandalism, sprinkler leakage, or glass breakage, and other covered losses are reduced by 15%.
+
+Section VIII. Cancellation
+VIII.1 We may cancel this policy by giving 10 days' notice for nonpayment of premium, or 30 days' notice for any other reason.

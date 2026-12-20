@@ -1,0 +1,44 @@
+CLAIMS HANDLING MANUAL — COMMERCIAL PROPERTY
+(Synthetic document created for RegDesk evaluation. Internal procedures. All names and numbers below are fictitious.)
+
+Manual number: CHM-2024, revision 3
+
+1. Acknowledgment and Contact
+1.1 Every new claim must be acknowledged in writing within 15 days of first notice of loss.
+1.2 The assigned adjuster must contact the insured within 2 business days of assignment.
+1.3 For named-storm catastrophe events, the contact deadline is extended to 5 business days.
+
+2. Investigation and Decision
+2.1 The adjuster must accept or deny the claim in writing within 40 days after receiving the sworn proof of loss.
+2.2 If more time is needed, the insured must be told in writing why, and updated every 30 days until a decision is made.
+2.3 Any denial must quote the specific policy language relied on.
+
+3. Reserves
+3.1 An initial reserve must be set within 10 days of first notice of loss.
+3.2 Reserves must be reviewed every 90 days, and whenever new information changes the expected loss by more than 20%.
+
+4. Authority and Escalation
+4.1 Desk adjusters may settle claims up to $50,000.
+4.2 Field adjusters may settle claims up to $250,000.
+4.3 Claims above $250,000 must be assigned to a Senior Adjuster, and claims above $1,000,000 require Claims Committee approval.
+4.4 Any claim involving a fatality or serious injury is escalated to the Claims Director within 24 hours.
+
+5. Fraud Indicators
+5.1 Refer a claim to the Special Investigations Unit (SIU) if two or more of these indicators are present: the policy was bought or increased within 60 days before the loss; the insured is in financial difficulty; the loss happened while the building was vacant; the insured pressures for a quick settlement; or documents appear altered.
+5.2 An SIU referral must be made within 7 days of the adjuster identifying the indicators.
+
+6. Privacy
+6.1 Claimant Social Security numbers, bank details and medical information may be shared only with staff assigned to the claim.
+6.2 Claims staff must never disclose a claimant's personal data in response to a general inquiry.
+
+7. Example Claim File (training copy)
+Claim number: CP-24-55210
+Insured business: Garcia Bakery LLC
+Claimant contact: Maria Garcia
+Claimant SSN: 900-71-3384
+Phone: (555) 014-2290
+Loss date: August 29, 2024
+Cause of loss: Named storm (Hurricane Delta-2, fictitious)
+Location: Coastal Tier 1 county
+Total insured value: $1,200,000
+Status: Accepted. Payment issued October 2, 2024.
