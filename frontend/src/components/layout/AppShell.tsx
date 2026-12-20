@@ -45,7 +45,7 @@ export function AppShell({ route, go, health, children }: {
             {NAV.filter(n => n.group === group).map(n => (
               <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? "page" : undefined}
                 className={cn("flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40",
-                  route === n.id ? "bg-white/10 font-medium text-white" : "hover:bg-white/5 hover:text-white")}>
+                  route === n.id ? "bg-white/10 font-medium text-white shadow-[inset_2px_0_0_var(--color-primary)]" : "hover:bg-white/5 hover:text-white")}>
                 <n.icon className="size-4" /> {n.label}
               </button>
             ))}
