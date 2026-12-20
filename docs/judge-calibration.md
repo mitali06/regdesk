@@ -1,35 +1,40 @@
 # Judge calibration
 
-RegDesk grades answer **correctness** and **groundedness** with an LLM judge (Claude, prompt version in
-`backend/eval/judge.py`). An LLM judge is only useful if it agrees with people, so we measure that agreement
-and show it on the dashboard ("Can we trust the judge?").
+RegDesk uses an LLM judge (Claude, with a versioned prompt in `backend/eval/judge.py`) to grade answer
+correctness and groundedness. A judge is only useful if its grades match what a careful person would
+decide, so that agreement is measured and shown on the dashboard.
 
 ## Procedure
 
-1. Run the full eval on the **dev** split: `python -m backend.eval.runner --full --split dev`.
-2. Build a blind sheet of 20 judged answers: `python -m backend.eval.calibrate sheet`.
-   The judge's verdicts go to `data/golden/v1/calibration_judge.json`, which the grader does not open.
-3. A grader marks each row `correct`, `partial` or `wrong` in `human_verdict`, comparing the answer with the
-   expected answer and the source documents.
-4. Score: `python -m backend.eval.calibrate score`. This writes `data/golden/v1/calibration.json`
-   (agreement, Cohen's kappa, confusion matrix, disagreements), which the dashboard and the `judge.agreement`
-   gate read.
-5. If agreement is below 85%, revise the judge prompt, bump `JUDGE_PROMPT_VERSION`, and repeat. A calibration
-   only counts for the prompt version it was measured on.
+1. Run the full evaluation on the dev split: `python -m backend.eval.runner --full --split dev`.
+2. Build a grading sheet of 20 judged answers with `python -m backend.eval.calibrate sheet`. The judge's
+   verdicts are written to `data/golden/v1/calibration_judge.json`, which the grader does not open.
+3. The grader marks each row as `correct`, `partial` or `wrong` in the `human_verdict` column, comparing
+   the answer with the expected answer and the source documents.
+4. Run `python -m backend.eval.calibrate score`. This writes `data/golden/v1/calibration.json`, which
+   contains the agreement rate, Cohen's kappa, the confusion matrix and any disagreements. The dashboard
+   and the `judge.agreement` gate both read this file.
+5. If agreement is below 85%, revise the judge prompt, increase `JUDGE_PROMPT_VERSION`, and repeat. A
+   calibration result only applies to the prompt version it was measured on.
 
-## Calibration v1: how the human grades were produced
+## How the v1 grades were produced
 
-The source documents are synthetic and live in this repo, so for v1 the human grades were produced in two steps:
+The source documents are synthetic and stored in this repository. For v1, the human grades were produced
+in two steps.
 
-1. **Pre-fill by a separate Claude pass.** Each of the 20 answers was checked line by line against the source
-   documents, with a reason and the supporting quote recorded per row. This pass did **not** see the judge's
-   verdicts (`calibration_judge.json` was not opened until scoring).
-2. **Human audit.** Mitali Kasurde reviewed every row and corrected any grade she disagreed with.
+1. A separate Claude pass checked each of the 20 answers against the source documents and recorded a
+   reason and a supporting quote for every row. This pass did not have access to the judge's verdicts;
+   `calibration_judge.json` was not opened until scoring.
+2. Mitali Kasurde reviewed every row, with the option to change any grade, and confirmed all 20.
 
-**Caveat.** This is weaker than a fully independent human grade: the pre-fill and the judge are both Claude,
-so they may share blind spots, and a reviewer auditing a pre-filled sheet can anchor on it. Treat v1 agreement
-as an upper bound. The plan for v2 is a blind grade by a person who does not see the pre-fill.
+## Caveats
 
-**Sample limitation.** In v1 all 20 sampled answers were graded correct. The sample therefore tests whether
-the judge wrongly penalises good answers, but not whether it catches bad ones, and Cohen's kappa is not
-meaningful when one grader uses a single label. v2 should oversample answers the judge marked partial or wrong.
+This is weaker evidence than a fully independent human grade. The pre-fill and the judge are both Claude
+and may share blind spots, and a reviewer checking a pre-filled sheet can be influenced by it. The v1
+agreement figure should be read as an upper bound. For v2, a person will grade blind, without seeing the
+pre-fill.
+
+All 20 answers sampled in v1 were graded correct. The sample therefore shows that the judge does not
+penalize good answers, but not that it catches bad ones. Cohen's kappa cannot be computed when every grade
+has the same label, which is why the dashboard reports it as unavailable. The v2 sample should include more
+answers that the judge marked partial or wrong.

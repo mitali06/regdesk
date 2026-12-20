@@ -2,7 +2,7 @@
 
 Why hybrid: dense vectors capture semantic overlap; BM25 captures exact-term matches
 (critical for regulated docs full of specific terms like "debt-to-income"). Fusing them
-beats either alone — and the eval (`/evals`) reports recall@k for dense-only vs hybrid so
+beats either alone, and the eval (`/evals`) reports recall@k for dense-only vs hybrid so
 the improvement is measured, not asserted.
 
 Dependency-light on purpose (numpy + rank-bm25 only) so it runs on a 512MB free tier with

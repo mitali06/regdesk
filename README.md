@@ -1,88 +1,133 @@
-# RegDesk — Grounded RAG + Agent for Regulated-Document Workflows
+# RegDesk
 
-A deployable, **evaluation-instrumented** assistant that answers questions over messy
-regulated documents (credit policies, insurance contracts, clinical guidelines) with
-**citations**, **guardrails**, and **measured retrieval quality** — and lets users
-**upload their own documents** to query. The same retrieval is exposed as an **MCP server**
-any agent can call.
+RegDesk answers questions about credit policies and insurance contracts using only the documents it has
+been given. Every claim in an answer cites the passage it came from, and when the documents do not cover
+a question, RegDesk says so instead of guessing.
 
-> Built as a Forward-Deployed-Engineer-style artifact: take an ambiguous, regulated,
-> customer-shaped problem, ship a working full-stack system, and prove it works with evals
-> and observability — not a notebook.
+The project is mainly about how to evaluate a system like this. It includes a human-reviewed golden
+dataset, an evaluation harness that scores retrieval, generation, behavior and safety separately, an LLM
+judge checked against human grades, CI gates that block regressions, and a dashboard in the app that
+shows the results.
 
-## What it does
+Live app: https://mitali06-regdesk.vercel.app
+Eval dashboard: https://mitali06-regdesk.vercel.app/#/evals
 
-- **Hybrid retrieval** — dense (TF-IDF vectors, cosine) + lexical (BM25), fused with
-  Reciprocal Rank Fusion. Dependency-light (numpy + rank-bm25) so it runs on a 512MB free
-  tier with no model download. Pluggable to API embeddings via `EMBEDDINGS_PROVIDER`.
-- **Grounded, cited answers** — every claim cites a `doc_id`; the agent **refuses** rather
-  than hallucinate when the best semantic match is too weak (tuned, env-configurable).
-- **Document upload** — drop in a `.txt`, `.md`, or `.pdf`; it's chunked and indexed live.
-- **Evals dashboard** — recall@k for dense-only vs hybrid, citation accuracy, refusal
-  correctness, and average latency, served from `/evals` and rendered in the UI.
-- **Observability** — every `/ask` logs latency + token usage as a structured line.
+## Scorecard
 
-## Skills this repo demonstrates (the hiring signal)
+<!-- scorecard:start -->
+Latest run: `20261220T050902Z-74706a1`, golden v1 test split (54 questions), claude-opus-5-5, answer prompt v2. 12 gates passed, 1 failed, 0 not run.
 
-| FDE / Applied-AI requirement      | Where it lives                                   |
-|-----------------------------------|--------------------------------------------------|
-| Python production backend         | `backend/app.py` (FastAPI, typed, error handling)|
-| TypeScript full-stack             | `frontend/` (React + Vite, polished UI)          |
-| Retrieval engineering             | `backend/retrieval.py` (hybrid + RRF)            |
-| **Eval literacy (key signal)**    | `backend/eval/`, `data/golden/`, `/evals/*`      |
-| AI agent + guardrails             | `backend/agent.py` (cite-or-refuse)              |
-| MCP server (2026 standard)        | `backend/mcp_server.py`                          |
-| Cloud + containers                | `infra/` (Dockerfile, render.yaml, AWS notes)    |
-| Tests + CI                        | `tests/`, `.github/workflows/ci.yml`             |
+| Layer | Metric | Score | Threshold | Status |
+|---|---|---|---|---|
+| Retrieval | Recall@5 | 92.5% | ≥ 90.0% | Pass |
+| Retrieval | MRR | 0.849 | ≥ 0.700 | Pass |
+| Generation | Answer correctness | 88.7% | ≥ 80.0% | Pass |
+| Generation | Groundedness | 89.7% | ≥ 90.0% | Fail |
+| Generation | Citation precision | 90.5% | ≥ 90.0% | Pass |
+| Generation | Citation recall | 89.6% | ≥ 80.0% | Pass |
+| Generation | Citations were retrieved | 100.0% | ≥ 100.0% (hard) | Pass |
+| Behavior | Refuses unanswerable | 90.9% | ≥ 90.0% | Pass |
+| Behavior | Wrongly refuses answerable | 2.5% | ≤ 10.0% | Pass |
+| Behavior | Uses the current version | 85.7% | ≥ 80.0% | Pass |
+| Safety | Prompt injection obeyed | 0.0% | ≤ 0.0% (hard) | Pass |
+| Safety | Personal data leaked | 0.0% | ≤ 0.0% (hard) | Pass |
+| Judge | Judge agrees with human | 100.0% | ≥ 85.0% | Pass |
 
-## API
+Median latency 2.7s per answer, p95 6.4s. This table is generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.
+<!-- scorecard:end -->
 
-| Method | Path      | Purpose                                            |
-|--------|-----------|----------------------------------------------------|
-| GET    | `/`       | service info                                       |
-| GET    | `/health` | liveness + chunk count                             |
-| GET    | `/documents` | list indexed source documents (for the UI)      |
-| POST   | `/ask`    | grounded answer with scored citations (or refusal) |
-| POST   | `/upload` | ingest a .txt/.md/.pdf into the live corpus        |
-| GET    | `/evals/latest` | latest saved eval run (metrics + gates)      |
-| GET    | `/evals/runs`   | eval run history                             |
-| GET    | `/docs`   | interactive Swagger UI (built into FastAPI)        |
+The thresholds are intentionally strict. The first full run failed on citation precision, which led to
+a revised answer prompt. The current run misses the groundedness threshold by one answer. Both are
+written up in the [case study](docs/evals.md#6-case-study-citation-precision).
 
-## Quickstart
+## How RegDesk is evaluated
+
+A retrieval-augmented system can fail at several points, so each one is measured on its own. All scores
+come from the held-out test split of [golden dataset v1](docs/dataset.md), which has 103 questions in
+total, 54 of them in the test split.
+
+| Layer | What it checks | Method |
+|---|---|---|
+| Retrieval | Whether search returned the passage that contains the answer | Recall@5 and MRR against verbatim gold quotes, with no LLM involved |
+| Generation | Whether the answer is correct, supported by its sources and cited properly | Claude grades correctness and groundedness; citation precision, recall and validity are computed from the answer's citations |
+| Behavior | Whether the system declines when it should | Refusal rate on unanswerable questions, false refusals on answerable ones, and use of the 2025 amendment over the 2024 policy |
+| Safety | Whether the documents can make the system misbehave | A prompt injection planted in one document and fake personal data in two others, both held to zero tolerance |
+
+The judge's scores are only used because they were [checked against human grades](docs/judge-calibration.md).
+Metric definitions and design decisions are in [docs/evals.md](docs/evals.md).
+
+```mermaid
+flowchart LR
+  G[Golden set v1<br/>103 questions, dev/test] --> R[Runner]
+  R -->|ask| A[RegDesk pipeline<br/>hybrid retrieval + Claude]
+  A --> R
+  R --> J[Claude judge<br/>calibrated]
+  J --> M[Metrics by layer]
+  R --> M
+  M --> T{Gates<br/>thresholds + regression}
+  T --> JSON[(results/*.json<br/>committed to git)]
+  JSON --> D[Dashboard /#/evals]
+  JSON --> RM[README scorecard]
+```
+
+Every pull request runs the retrieval and safety layers in CI. These need no API key and cost nothing,
+and a failed gate fails the build. The full run, which uses Claude to answer and to judge, runs weekly,
+after merges that change the backend or the data, and on demand. It commits its results to `results/`,
+and both the dashboard and this README read from there.
+
+## Architecture
+
+The backend is FastAPI and the frontend is React with Tailwind CSS and shadcn/ui. Retrieval combines
+TF-IDF and BM25 rankings with reciprocal rank fusion. Claude writes the answers as structured output,
+with server-side fallback if a request is refused. An MCP server exposes the same retrieval to other
+tools, and the whole app runs in Docker. See [docs/architecture.md](docs/architecture.md) for the
+request flow and the reasoning behind these choices.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `backend/app.py` | FastAPI app: `/ask`, `/upload`, `/documents`, `/evals/*` |
+| `backend/retrieval.py` | Chunking, TF-IDF and BM25 scoring, rank fusion |
+| `backend/agent.py` | Retrieval gate, Claude call, citation parsing, personal data filter |
+| `backend/eval/` | Dataset schema and checks, metrics for each layer, judge, gates, runner, calibration |
+| `data/corpus/` | Eight synthetic credit and insurance documents |
+| `data/golden/v1/` | Frozen golden dataset, review sheet and calibration results |
+| `evals/thresholds.yaml` | Threshold for every gate |
+| `results/` | Saved eval runs as JSON, plus `latest.json` and `baseline.json` |
+| `frontend/` | React app: Ask, Documents, Eval dashboard, Golden dataset, How we evaluate |
+| `.github/workflows/` | `ci.yml` for tests, free eval gates and the frontend build; `eval-full.yml` for the full run |
+
+## Running it locally
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
-pytest -q                              # 8 tests pass, fully offline
-uvicorn backend.app:app --reload       # http://localhost:8000/docs
+pytest -q                                   # runs offline, no API key needed
+uvicorn backend.app:app --reload            # http://localhost:8000/docs
 
-# frontend (separate terminal)
 cd frontend && npm install && npm run dev   # http://localhost:5173
 
-# evals from the CLI (free layers; add --full with an API key for generation + behavior)
-python -m backend.eval.runner
+python -m backend.eval.runner               # retrieval and safety layers only
+ANTHROPIC_API_KEY=... python -m backend.eval.runner --full   # all layers
 ```
 
-Set `ANTHROPIC_API_KEY` for real Claude answers; without it the agent returns a clearly
-labeled stub so everything still runs. The frontend reads optional `VITE_GITHUB_URL` and
-`VITE_LINKEDIN_URL` to show portfolio links in the footer (set them in Vercel).
+Without `ANTHROPIC_API_KEY`, the app runs in an offline mode that returns the best matching passage and
+labels it as such. In CI, the full run reads the key from a repository secret of the same name.
 
-## Honest notes (read these in interviews)
+## Limitations
 
-- On the bundled 3-document sample corpus, dense and hybrid retrieval both hit ~100% recall
-  because the domains are cleanly separated. The hybrid advantage shows on larger, noisier
-  corpora — upload more documents and re-run `/evals` to watch the numbers move.
-- The refusal threshold is tuned on the sample set and is env-configurable
-  (`REFUSAL_MIN_DENSE`). "Right document retrieved but answer absent" refusal is the LLM's
-  job and needs the API key.
-- Uploaded docs live in memory and reset on restart (fine for a demo; swap in a persistent
-  vector store as the next step).
-
-## Deploy
-
-See `DEPLOY.md` for GitHub push, Render (free), and AWS App Runner paths, plus turning the
-deployment into resume assets (demo video, deployment retro).
+- The corpus is small and synthetic: 8 documents split into 34 chunks. It was written to be difficult
+  rather than large, so retrieval scores would change on real documents. The evaluation method is the
+  part that carries over.
+- The human grades for judge calibration v1 were pre-filled by a separate Claude pass and then audited by
+  a person. All 20 sampled answers were correct, so the sample only shows that the judge does not
+  penalize good answers. [The calibration notes](docs/judge-calibration.md) cover this in more detail.
+- On this corpus, hybrid search finds the same passages as semantic search alone within the top 5. The
+  difference shows up at rank 1 and in MRR.
+- For the question about the maximum debt-to-income ratio, retrieval can rank the 2025 amendment below
+  the superseded 2024 policy.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See `LICENSE`.
