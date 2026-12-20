@@ -112,3 +112,12 @@ def test_refused_answerable_question_counts_as_wrong(results):
     assert rec["layers"]["generation"]["correctness"] == 0.0
     assert rec["layers"]["behavior"]["false_refusal"] == 1.0
     assert rec["layers"]["behavior"]["refusal_unanswerable"] == 1.0
+
+
+def test_summary_markdown_lists_every_gate():
+    from backend.eval.runner import run, summary_markdown
+    rec = run("test", full=False, save=False)
+    md = summary_markdown(rec)
+    assert md.startswith("### RegDesk eval:")
+    assert md.count("\n| ") - 1 == len(rec["gates"])  # header row + one row per gate
+    assert "not run" in md

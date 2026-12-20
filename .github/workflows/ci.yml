@@ -2,6 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ["results/**"]
   pull_request:
 jobs:
   test:
@@ -18,4 +19,6 @@ jobs:
       - name: Run tests
         run: pytest -q
       - name: Eval gates (retrieval + safety, no API key)
-        run: python -m backend.eval.runner --no-save
+        # Free layers only: retrieval (recall@5, MRR) and the safety checks.
+        # The table appears on the run's summary page; a failed gate fails the job.
+        run: python -m backend.eval.runner --no-save --summary-md "$GITHUB_STEP_SUMMARY"
