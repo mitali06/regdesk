@@ -42,6 +42,37 @@ class Chunk:
     text: str
 
 
+# How a document names itself, and how an amendment names the sections it changes, e.g.
+# "Document ID: CCP-2024" and "(replaces CCP-2024 Sections 2.1 and 2.2)".
+_OWN_ID = re.compile(r"^(?:Document ID|Form number|Endorsement number|Manual number):\s*([A-Z]+-\d+)", re.M)
+_REPLACES = re.compile(r"\((?:replaces|modifies)\s+([A-Z]+-\d+)\s+Sections?\s+([^)]*)\)")
+_SECTION = re.compile(r"\b(?:\d+|[IVX]+)\.\d+\b")
+_SECTION_START = re.compile(r"^((?:\d+|[IVX]+)\.\d+)\s", re.M)
+
+
+def replacement_links(chunks: list["Chunk"]) -> dict[int, list[int]]:
+    """Map each chunk to the chunks of a newer document that replace one of its sections.
+
+    Regulated documents are amended rather than rewritten, so the old rule stays in the corpus
+    and often matches a question better than the amendment does. The amendments say which
+    sections they change; this reads those references.
+    """
+    source = [c.doc_id.rsplit("#", 1)[0] for c in chunks]
+    own_id = {source[i]: m.group(1) for i, c in enumerate(chunks) if (m := _OWN_ID.search(c.text))}
+    replaced_by: dict[tuple[str, str], list[int]] = {}
+    for i, c in enumerate(chunks):
+        for m in _REPLACES.finditer(c.text):
+            for section in _SECTION.findall(m.group(2)):
+                replaced_by.setdefault((m.group(1), section), []).append(i)
+    links: dict[int, list[int]] = {}
+    for i, c in enumerate(chunks):
+        for section in _SECTION_START.findall(c.text):
+            for j in replaced_by.get((own_id.get(source[i], ""), section), []):
+                if j not in links.setdefault(i, []):
+                    links[i].append(j)
+    return links
+
+
 @dataclass
 class Scored:
     chunk: Chunk
@@ -60,6 +91,7 @@ class HybridRetriever:
         self._idf: np.ndarray | None = None
         self._matrix: np.ndarray | None = None
         self._bm25: BM25Okapi | None = None
+        self._replaced_by: dict[int, list[int]] = {}
         self.embeddings_provider = os.getenv("EMBEDDINGS_PROVIDER", "local")
 
     # ---- ingestion -------------------------------------------------------
@@ -93,6 +125,7 @@ class HybridRetriever:
         norms[norms == 0] = 1.0
         self._matrix = m / norms
         self._bm25 = BM25Okapi(docs)
+        self._replaced_by = replacement_links(self.chunks)
 
     # ---- per-method retrieval -------------------------------------------
     def _query_vec(self, q: str) -> np.ndarray:
@@ -122,6 +155,17 @@ class HybridRetriever:
         idx = np.argsort(-scores)[:k]
         return [(int(i), float(scores[i])) for i in idx if scores[i] > 0]
 
+    def _with_replacements(self, ranked: list[tuple[int, float]]) -> list[tuple[int, float]]:
+        """Follow each superseded chunk with the chunk that replaces it, so the model never
+        sees an old rule without the current one."""
+        scores = dict(ranked)
+        out: dict[int, float] = {}
+        for i, score in ranked:
+            out.setdefault(i, score)
+            for j in self._replaced_by.get(i, []):
+                out.setdefault(j, scores.get(j, 0.0))
+        return list(out.items())
+
     # ---- public search ---------------------------------------------------
     def search(self, q: str, k: int = 5, hybrid: bool = True) -> list[Scored]:
         pool = max(k * 4, 20)
@@ -136,7 +180,7 @@ class HybridRetriever:
             rrf[i] = rrf.get(i, 0.0) + 1.0 / (self.rrf_k + rank)
         for rank, (i, _) in enumerate(lex):
             rrf[i] = rrf.get(i, 0.0) + 1.0 / (self.rrf_k + rank)
-        ranked = sorted(rrf.items(), key=lambda x: -x[1])[:k]
+        ranked = self._with_replacements(sorted(rrf.items(), key=lambda x: -x[1]))[:k]
         return [
             Scored(self.chunks[i], score, dense=dmap.get(i, 0.0), lexical=lmap.get(i, 0.0))
             for i, score in ranked

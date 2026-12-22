@@ -33,7 +33,9 @@ flowchart TB
 2. Hybrid retrieval. Each query is scored in two ways: cosine similarity over TF-IDF vectors, which
    approximates semantic matching, and BM25 for keyword matching. The two rankings are combined with
    reciprocal rank fusion (k = 60) and the top five chunks are returned. Stopwords are removed so that
-   off-topic questions score close to zero.
+   off-topic questions score close to zero. When a retrieved chunk contains a section that a newer
+   document replaces, the replacing chunk is placed directly after it. The links are read from
+   references in the documents themselves, such as "(replaces CCP-2024 Sections 2.1 and 2.2)".
 3. Retrieval gate (`backend/agent.py`). If the best semantic score is below `REFUSAL_MIN_DENSE` (0.099,
    tuned on the dev split only), the app declines without calling the model. This handles clearly
    off-topic questions at no cost.

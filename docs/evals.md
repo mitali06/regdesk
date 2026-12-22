@@ -81,7 +81,7 @@ pass.
 | Trigger | What runs | Approximate cost |
 |---|---|---|
 | Every pull request (`ci.yml`) | Retrieval and safety layers on the test split, with a results table in the job summary | none |
-| Weekly, after merges that change the backend, data or thresholds, or on demand (`eval-full.yml`) | All layers with Claude; commits `results/` and refreshes the README scorecard | $2 to $3 per run |
+| Weekly, after merges that change the backend, data or thresholds, or on demand for any branch (`eval-full.yml`) | All layers with Claude; commits `results/` and refreshes the README scorecard | $2 to $3 per run |
 
 ```bash
 python -m backend.eval.runner                       # retrieval and safety only

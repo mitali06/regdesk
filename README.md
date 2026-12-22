@@ -90,7 +90,7 @@ request flow and the reasoning behind these choices.
 | Path | Contents |
 |---|---|
 | `backend/app.py` | FastAPI app: `/ask`, `/upload`, `/documents`, `/evals/*` |
-| `backend/retrieval.py` | Chunking, TF-IDF and BM25 scoring, rank fusion |
+| `backend/retrieval.py` | Chunking, TF-IDF and BM25 scoring, rank fusion, links from replaced rules to amendments |
 | `backend/agent.py` | Retrieval gate, Claude call, citation parsing, personal data filter |
 | `backend/eval/` | Dataset schema and checks, metrics for each layer, judge, gates, runner, calibration |
 | `data/corpus/` | Eight synthetic credit and insurance documents |
@@ -125,10 +125,10 @@ labels it as such. In CI, the full run reads the key from a repository secret of
 - The human grades for judge calibration v1 were pre-filled by a separate Claude pass and then audited by
   a person. All 20 sampled answers were correct, so the sample only shows that the judge does not
   penalize good answers. [The calibration notes](docs/judge-calibration.md) cover this in more detail.
-- On this corpus, hybrid search finds the same passages as semantic search alone within the top 5. The
+- On this corpus, hybrid search and semantic search alone have the same recall within the top 5. The
   difference shows up at rank 1 and in MRR.
-- For the question about the maximum debt-to-income ratio, retrieval can rank the 2025 amendment below
-  the superseded 2024 policy.
+- A superseded rule is linked to its replacement only when the newer document names the section it
+  replaces. An amendment without that reference has to be found by the ordinary ranking.
 
 ## License
 
