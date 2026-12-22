@@ -11,12 +11,12 @@ const DialogClose = DialogPrimitive.Close;
 function SheetContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20" />
       <DialogPrimitive.Content
-        className={cn("bg-card fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-xl flex-col gap-4 overflow-y-auto border-l p-6 shadow-lg", className)}
+        className={cn("bg-card fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-xl flex-col gap-6 overflow-y-auto border-l p-6 sm:p-8", className)}
         {...props}>
         {children}
-        <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none">
+        <DialogPrimitive.Close className="absolute top-6 right-6 rounded-sm opacity-70 hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none">
           <X className="size-4" /><span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
@@ -24,10 +24,10 @@ function SheetContent({ className, children, ...props }: React.ComponentProps<ty
   );
 }
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn("text-lg font-semibold leading-tight pr-6", className)} {...props} />;
+  return <DialogPrimitive.Title className={cn("type-title pr-6", className)} {...props} />;
 }
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-muted-foreground text-sm", className)} {...props} />;
+  return <DialogPrimitive.Description className={cn("text-muted-foreground type-body", className)} {...props} />;
 }
 
 export { Dialog, DialogTrigger, DialogClose, SheetContent, DialogTitle, DialogDescription };

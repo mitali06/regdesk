@@ -30,34 +30,35 @@ export function GateBanner({ run, history }: { run: Run; history: RunSummary[] }
   const h = headline(run, history);
   const hardFailures = run.gates.filter(g => g.hard && g.status === "fail").length;
   const checked = summary.passed + summary.failed;
+  const Icon = summary.ok ? CircleCheck : CircleX;
   return (
-    <section aria-label="Release gate" className="bg-sidebar text-sidebar-foreground flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-5 py-4">
-      <div className="flex items-center gap-3">
-        <span className={`flex size-9 items-center justify-center rounded-full text-white ${summary.ok ? "bg-success" : "bg-destructive"}`}>
-          {summary.ok ? <CircleCheck className="size-5" /> : <CircleX className="size-5" />}
-        </span>
-        <div>
-          <div className="text-[15px] font-semibold text-white">{summary.ok ? "Release gate passing" : "Release gate blocked"}</div>
-          <div className="text-xs tabular-nums">
-            {summary.passed} of {checked} checks pass · {hardFailures} hard failure{hardFailures === 1 ? "" : "s"} · {shortDate(run.created_at)}
-            {summary.not_run > 0 && ` · ${summary.not_run} not run`}
+    <section aria-label="Release gate" className="rounded-lg border">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 p-6">
+        <div className="flex items-start gap-3">
+          <Icon className={`mt-0.5 size-5 shrink-0 ${summary.ok ? "text-success" : "text-destructive"}`} />
+          <div>
+            <h2 className="type-heading">{summary.ok ? "Release gate passing" : "Release gate blocked"}</h2>
+            <p className="type-body text-muted-foreground tabular-nums">
+              {summary.passed} of {checked} checks pass, {hardFailures} hard failure{hardFailures === 1 ? "" : "s"}
+              {summary.not_run > 0 && `, ${summary.not_run} not run`}
+            </p>
           </div>
         </div>
+        <div className="type-body sm:text-right">
+          <div className={h.tone === "good" ? "text-success font-medium" : h.tone === "bad" ? "text-destructive font-medium" : "font-medium"}>{h.text}</div>
+          <div className="text-muted-foreground">{h.sub}</div>
+        </div>
       </div>
-      <span className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
-      <div className="text-[12.5px] leading-snug">
-        <div className={h.tone === "good" ? "font-semibold text-emerald-300" : h.tone === "bad" ? "font-semibold text-red-300" : "font-semibold text-white"}>{h.text}</div>
-        <div>{h.sub}</div>
-      </div>
-      <dl className="ml-auto flex flex-wrap gap-x-5 gap-y-2 text-xs">
+      <dl className="flex flex-wrap gap-x-10 gap-y-3 border-t px-6 py-4">
         <Meta k="Run">
-          <a className="inline-flex items-center gap-1 font-mono text-white hover:underline" href={`${GITHUB}/commit/${run.git_sha}`} target="_blank" rel="noreferrer">
+          <a className="inline-flex items-center gap-1.5 hover:underline" href={`${GITHUB}/commit/${run.git_sha}`} target="_blank" rel="noreferrer">
             <GitCommit className="size-3.5" />{run.git_sha.slice(0, 7)}
           </a>
         </Meta>
+        <Meta k="Scored">{shortDate(run.created_at)}</Meta>
         <Meta k="Answer model">{run.full ? run.config.answer_model : "offline, no model"}</Meta>
         {run.full && <Meta k="Latency p50 / p95">{(run.latency_ms.p50 / 1000).toFixed(1)}s / {(run.latency_ms.p95 / 1000).toFixed(1)}s</Meta>}
-        {run.full && <Meta k="Tokens">{Math.round(run.tokens.input / 1000)}k in · {Math.round(run.tokens.output / 1000)}k out</Meta>}
+        {run.full && <Meta k="Tokens">{Math.round(run.tokens.input / 1000)}k in, {Math.round(run.tokens.output / 1000)}k out</Meta>}
       </dl>
     </section>
   );
@@ -65,9 +66,9 @@ export function GateBanner({ run, history }: { run: Run; history: RunSummary[] }
 
 function Meta({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-[10.5px] tracking-wider uppercase opacity-60">{k}</dt>
-      <dd className="text-white tabular-nums">{children}</dd>
+    <div className="type-caption flex items-center gap-2">
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd className="font-medium tabular-nums">{children}</dd>
     </div>
   );
 }

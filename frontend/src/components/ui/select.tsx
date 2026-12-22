@@ -9,7 +9,7 @@ const SelectValue = SelectPrimitive.Value;
 function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
     <SelectPrimitive.Trigger
-      className={cn("border-input bg-card flex h-8 w-fit items-center justify-between gap-2 rounded-md border px-3 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:opacity-50", className)}
+      className={cn("border-input bg-card flex h-9 w-fit items-center justify-between gap-2 rounded-md border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring/40 [&>svg]:size-4 [&_svg]:opacity-50", className)}
       {...props}>
       {children}
       <SelectPrimitive.Icon asChild><ChevronDown /></SelectPrimitive.Icon>
@@ -20,7 +20,7 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<t
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content position="popper" sideOffset={4}
-        className={cn("bg-popover text-popover-foreground z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-md border shadow-md", className)} {...props}>
+        className={cn("bg-popover text-popover-foreground z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-md border", className)} {...props}>
         <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>

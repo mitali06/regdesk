@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Gate } from "@/lib/api";
@@ -13,12 +14,12 @@ export function LayerCard({ title, description, icon, gates, children }: {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <div className="bg-secondary text-secondary-foreground flex size-7 items-center justify-center rounded-md [&_svg]:size-4">{icon}</div>
+          <div className="text-muted-foreground [&_svg]:size-4">{icon}</div>
           <CardTitle>{title}</CardTitle>
           <span className="ml-auto">
             {run === 0 ? <Badge variant="muted">Not run</Badge>
-              : failed ? <Badge variant="destructive">{failed} failing</Badge>
-              : <Badge variant="success">All pass</Badge>}
+              : failed ? <Badge variant="destructive"><CircleX /> {failed} failing</Badge>
+              : <Badge variant="success"><CircleCheck /> All pass</Badge>}
           </span>
         </div>
         <CardDescription>{description}</CardDescription>

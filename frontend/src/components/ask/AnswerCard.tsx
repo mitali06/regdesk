@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Ban, BadgeCheck, ChevronDown, FileText, Link2, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Ban, BadgeCheck, ChevronDown, Link2, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,8 +47,8 @@ function withChips(text: string, order: string[], active: number | null, setActi
       <a key={`${m.index}`} href={`#src-${n}`}
         onMouseEnter={() => setActive(n)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(n)} onBlur={() => setActive(null)}
         onClick={e => { e.preventDefault(); setActive(n); document.getElementById(`src-${n}`)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); }}
-        className={cn("mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded px-1 align-text-top text-[11px] font-semibold transition-colors outline-none",
-          active === n ? "bg-primary text-primary-foreground ring-primary/20 ring-[3px]" : "bg-secondary text-secondary-foreground hover:bg-primary/15")}
+        className={cn("mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded px-1 align-text-top type-caption font-medium transition-colors outline-none",
+          active === n ? "bg-brand text-white" : "bg-brand-soft text-brand hover:bg-brand/15")}
         aria-label={`Source ${n}: ${prettyDoc(m[1])}`}>{n || "?"}</a>,
     );
     last = (m.index ?? 0) + m[0].length;
@@ -78,7 +78,7 @@ function bestSentence(snippet: string, answer: string, docId: string): string | 
 function Highlighted({ text, mark }: { text: string; mark: string | null }) {
   if (!mark || !text.includes(mark)) return <>{text}</>;
   const i = text.indexOf(mark);
-  return <>{text.slice(0, i)}<mark className="rounded-sm bg-amber-100 px-0.5 text-foreground">{mark}</mark>{text.slice(i + mark.length)}</>;
+  return <>{text.slice(0, i)}<mark className="rounded-sm bg-brand/15 px-0.5 text-foreground">{mark}</mark>{text.slice(i + mark.length)}</>;
 }
 
 /** The answer area: pipeline, streamed answer and linked sources side by side. */
@@ -97,18 +97,18 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
   const docsCited = new Set(cited.map(x => docName(x.c.doc_id))).size;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="space-y-4">
-        <Card aria-live="polite" className="animate-in-up">
-          <CardContent className="space-y-4">
-            <div className="border-b pb-4"><Pipeline loading={loading} resp={resp} hybrid={hybrid} /></div>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="space-y-6">
+        <Card aria-live="polite">
+          <CardContent className="space-y-6">
+            <div className="border-b pb-6"><Pipeline loading={loading} resp={resp} hybrid={hybrid} /></div>
             {!resp ? (
               <div className="space-y-2.5" aria-hidden="true"><Skeleton className="h-4" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-3/5" /></div>
             ) : (
               <>
-                <p className="text-[16px] leading-[1.7] whitespace-pre-wrap">
+                <p className="text-[1rem] leading-7 whitespace-pre-wrap">
                   {withChips(shown, order, active, setActive)}
-                  {!done && <span className="bg-primary ml-0.5 inline-block h-[1.1em] w-0.5 animate-pulse align-text-bottom" aria-hidden="true" />}
+                  {!done && <span className="bg-foreground ml-0.5 inline-block h-[1.1em] w-0.5 animate-pulse align-text-bottom" aria-hidden="true" />}
                 </p>
                 <div className={cn("flex flex-wrap items-center gap-2 transition-opacity", done ? "opacity-100" : "opacity-0")}>
                   {resp.refused ? (
@@ -127,11 +127,11 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
                   {resp.mode === "offline" && <Badge variant="muted">Offline demo mode</Badge>}
                 </div>
                 {supersededSkipped && (
-                  <p className="bg-secondary text-secondary-foreground flex gap-2 rounded-md p-2.5 text-xs">
-                    <ShieldCheck className="size-4 shrink-0" /> The 2024 policy was retrieved but not cited: the answer follows the 2025 amendment that supersedes it.
+                  <p className="type-body text-muted-foreground flex gap-2.5">
+                    <ShieldCheck className="text-foreground mt-[3px] size-4 shrink-0" /> The 2024 policy was retrieved but not cited: the answer follows the 2025 amendment that supersedes it.
                   </p>
                 )}
-                <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-xs">
+                <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-4 type-caption">
                   <span className="tabular-nums">{resp.input_tokens} in / {resp.output_tokens} out tokens</span>
                   <Feedback question={question} resp={resp} />
                 </div>
@@ -141,38 +141,38 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
         </Card>
 
         {tryNext.length > 0 && (
-          <Card>
-            <CardContent className="space-y-2">
-              <h3 className="text-sm font-semibold">Try next</h3>
+          <div>
+            <h3 className="type-label mb-2">Try next</h3>
+            <div className="divide-y rounded-lg border">
               {tryNext.map(t => (
                 <button key={t.q} type="button" disabled={loading} onClick={() => onAsk(t.q)}
-                  className="hover:bg-muted/60 flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60">
+                  className="type-body hover:bg-accent flex w-full items-center justify-between gap-6 px-6 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 disabled:opacity-60">
                   <span>{t.q}</span>
-                  <span className={cn("shrink-0 text-xs", t.tone === "warn" ? "text-warning" : t.tone === "danger" ? "text-destructive" : "text-muted-foreground")}>{t.note}</span>
+                  <span className={cn("shrink-0 type-caption", t.tone === "warn" ? "text-warning" : t.tone === "danger" ? "text-destructive" : "text-muted-foreground")}>{t.note}</span>
                 </button>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
       </div>
 
-      <aside aria-label="Sources" className="space-y-3">
+      <aside aria-label="Sources" className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold">Sources</h2>
-          {resp && !resp.refused && <span className="text-muted-foreground text-xs">Hover a citation to see its passage</span>}
+          <h2 className="type-heading">Sources</h2>
+          {resp && !resp.refused && <span className="text-muted-foreground type-caption">Hover a citation to see its passage</span>}
         </div>
-        {!resp && [0, 1].map(i => <Skeleton key={i} className="h-28 rounded-xl" />)}
+        {!resp && [0, 1].map(i => <Skeleton key={i} className="h-36 rounded-lg" />)}
         {resp && cited.length === 0 && (
-          <p className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
+          <p className="text-muted-foreground type-body rounded-lg border p-6">
             No passage was cited. {resp.citations.length ? "The closest passages are listed below, so you can check that the refusal was right." : ""}
           </p>
         )}
         {cited.map(({ c, n }) => <Source key={c.doc_id} c={c} n={n} active={active === n} answer={answer} />)}
         {others.length > 0 && <Others items={others} defaultOpen={cited.length === 0} />}
         {resp && (
-          <Card className="gap-3 py-4">
-            <CardContent className="space-y-3">
-              <h3 className="text-[13px] font-semibold">How this answer was checked</h3>
+          <Card>
+            <CardContent className="space-y-4">
+              <h3 className="type-label">How this answer was checked</h3>
               <dl className="grid grid-cols-3 gap-3">
                 <Stat k="Passages retrieved" v={resp.citations.length} />
                 <Stat k="Documents cited" v={docsCited} />
@@ -189,8 +189,8 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
 function Stat({ k, v }: { k: string; v: ReactNode }) {
   return (
     <div>
-      <dd className="text-xl font-semibold tabular-nums">{v}</dd>
-      <dt className="text-muted-foreground text-xs">{k}</dt>
+      <dd className="type-heading tabular-nums">{v}</dd>
+      <dt className="text-muted-foreground type-caption mt-0.5">{k}</dt>
     </div>
   );
 }
@@ -198,15 +198,15 @@ function Stat({ k, v }: { k: string; v: ReactNode }) {
 function Source({ c, n, active, answer }: { c: Citation; n: number; active: boolean; answer: string }) {
   const mark = useMemo(() => bestSentence(c.snippet, answer, c.doc_id), [c.snippet, answer, c.doc_id]);
   return (
-    <div id={`src-${n}`} className={cn("bg-card scroll-mt-24 rounded-xl border p-3.5 transition-all",
-      active ? "border-primary/50 bg-primary/[0.03] ring-primary/15 ring-[3px]" : "")}>
-      <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="bg-primary text-primary-foreground flex size-5 items-center justify-center rounded text-[11px] font-semibold">{n}</span>
-        <span className="font-semibold capitalize">{prettyDoc(c.doc_id)}</span>
-        <code className="text-muted-foreground text-xs">#{c.doc_id.split("#")[1]}</code>
-        <span className="text-success ml-auto text-xs font-semibold">Cited</span>
+    <div id={`src-${n}`} className={cn("bg-card scroll-mt-24 rounded-lg border p-6 transition-colors",
+      active ? "border-brand" : "")}>
+      <div className="mb-3 flex flex-wrap items-center gap-2 type-label">
+        <span className="bg-brand-soft text-brand flex size-5 items-center justify-center rounded type-caption font-medium">{n}</span>
+        <span className="first-letter:uppercase inline-block">{prettyDoc(c.doc_id)}</span>
+        <code className="text-muted-foreground type-caption">#{c.doc_id.split("#")[1]}</code>
+        <span className="text-muted-foreground ml-auto type-caption">Cited</span>
       </div>
-      <p className="text-[13px] leading-relaxed text-foreground/80"><Highlighted text={`${c.snippet}…`} mark={mark} /></p>
+      <p className="type-body text-foreground/85"><Highlighted text={`${c.snippet}…`} mark={mark} /></p>
       <ScoreBars c={c} />
     </div>
   );
@@ -215,23 +215,22 @@ function Source({ c, n, active, answer }: { c: Citation; n: number; active: bool
 function Others({ items, defaultOpen }: { items: { c: Citation; n: number }[]; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="rounded-xl border border-dashed">
+    <div className="rounded-lg border">
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
-        className="text-muted-foreground flex w-full items-center justify-between px-3.5 py-2.5 text-[13px] outline-none focus-visible:underline">
+        className="text-muted-foreground flex w-full items-center justify-between gap-4 px-6 py-3 type-body text-left outline-none focus-visible:underline">
         <span>{items.length} more passage{items.length === 1 ? "" : "s"} retrieved, not cited</span>
-        <span className="text-primary flex items-center gap-1 font-medium">{open ? "Hide" : "Show ranking"}<ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} /></span>
+        <span className="text-brand flex shrink-0 items-center gap-1 type-label">{open ? "Hide" : "Show ranking"}<ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} /></span>
       </button>
       {open && (
-        <ol className="space-y-2 px-3.5 pb-3">
+        <ol className="divide-y border-t">
           {items.map(({ c, n }) => (
-            <li key={c.doc_id} id={`src-${n}`} className="rounded-lg border bg-card p-3">
-              <div className="mb-1 flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="bg-muted text-muted-foreground flex size-5 items-center justify-center rounded text-[11px] font-semibold">{n}</span>
-                <FileText className="text-muted-foreground size-3.5" />
-                <span className="font-medium capitalize">{prettyDoc(c.doc_id)}</span>
-                <span className="text-muted-foreground ml-auto text-xs tabular-nums">RRF {c.score.toFixed(3)}</span>
+            <li key={c.doc_id} id={`src-${n}`} className="p-6">
+              <div className="mb-2 flex flex-wrap items-center gap-2 type-label">
+                <span className="bg-muted text-muted-foreground flex size-5 items-center justify-center rounded type-caption font-medium">{n}</span>
+                <span className="first-letter:uppercase inline-block">{prettyDoc(c.doc_id)}</span>
+                <span className="text-muted-foreground ml-auto type-caption tabular-nums">RRF {c.score.toFixed(3)}</span>
               </div>
-              <p className="text-muted-foreground line-clamp-2 text-xs">{c.snippet}…</p>
+              <p className="text-muted-foreground line-clamp-2 type-body">{c.snippet}…</p>
               <ScoreBars c={c} />
             </li>
           ))}
@@ -243,7 +242,7 @@ function Others({ items, defaultOpen }: { items: { c: Citation; n: number }[]; d
 
 function ScoreBars({ c }: { c: Citation }) {
   return (
-    <div className="mt-2 grid grid-cols-2 gap-3">
+    <div className="mt-4 grid grid-cols-2 gap-6">
       <Bar label="semantic" value={c.dense} max={1} digits={3} />
       <Bar label="keyword (BM25)" value={c.lexical} max={Math.max(c.lexical, 8)} digits={1} />
     </div>
@@ -253,8 +252,8 @@ function ScoreBars({ c }: { c: Citation }) {
 function Bar({ label, value, max, digits }: { label: string; value: number; max: number; digits: number }) {
   return (
     <div>
-      <div className="text-muted-foreground mb-1 flex justify-between text-[11px]"><span>{label}</span><span className="tabular-nums">{value.toFixed(digits)}</span></div>
-      <div className="bg-muted h-1 rounded-full"><div className="bg-chart-1 h-full rounded-full" style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div>
+      <div className="text-muted-foreground mb-1.5 flex justify-between type-caption"><span>{label}</span><span className="tabular-nums">{value.toFixed(digits)}</span></div>
+      <div className="bg-muted h-1 rounded-full"><div className="bg-foreground/60 h-full rounded-full" style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div>
     </div>
   );
 }

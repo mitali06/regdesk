@@ -10,7 +10,7 @@ function TooltipContent({ className, sideOffset = 4, ...props }: React.Component
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content data-slot="tooltip-content" sideOffset={sideOffset}
-        className={cn("bg-foreground text-background z-50 max-w-xs rounded-md px-3 py-1.5 text-xs leading-relaxed", className)} {...props} />
+        className={cn("bg-foreground text-background z-50 max-w-xs rounded-md px-3 py-1.5 type-caption", className)} {...props} />
     </TooltipPrimitive.Portal>
   );
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Database, ExternalLink, Quote, Search } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ExternalLink, Quote, Search } from "lucide-react";
+import { PageHeader } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,50 +29,47 @@ export default function DatasetPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Golden dataset</h1>
-          <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
-            The answer key the app is graded against. Drafted by Claude, checked automatically, reviewed by a human, then frozen as a version.
-            Each source is a verbatim quote, so labels survive changes to chunking.
-          </p>
-        </div>
-        <Button variant="outline" size="sm" className="ml-auto" asChild>
+      <PageHeader title="Golden dataset" actions={
+        <Button variant="outline" asChild>
           <a href={`${GITHUB}/tree/main/data/golden/v1`} target="_blank" rel="noreferrer"><ExternalLink /> View on GitHub</a>
-        </Button>
-      </div>
+        </Button>}>
+        The answer key the app is graded against. Drafted by Claude, checked automatically, reviewed by a human, then frozen as a version.
+        Each source is a verbatim quote, so labels survive changes to chunking.
+      </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card>
-          <CardHeader><div className="flex items-center gap-2"><Database className="text-primary size-4" /><CardTitle>Version {ds.data?.version ?? "…"}</CardTitle></div>
+          <CardHeader><CardTitle>Version {ds.data?.version ?? ""}</CardTitle>
             <CardDescription>Frozen December 2026 after human review</CardDescription></CardHeader>
-          <CardContent className="grid grid-cols-3 gap-2 text-center">
-            <Stat v={items.length} k="questions" />
-            <Stat v={items.filter(i => i.split === "test").length} k="test (held out)" />
-            <Stat v={items.filter(i => i.split === "dev").length} k="dev (for tuning)" />
+          <CardContent>
+            <dl className="divide-y border-t">
+              <Stat v={items.length} k="Questions" />
+              <Stat v={items.filter(i => i.split === "test").length} k="Test (held out)" />
+              <Stat v={items.filter(i => i.split === "dev").length} k="Dev (for tuning)" />
+            </dl>
           </CardContent>
         </Card>
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Coverage by category</CardTitle><CardDescription>Easy cases, hard cases, and the ways the app can fail.</CardDescription></CardHeader>
-          <CardContent className="space-y-1.5">
+          <CardHeader><CardTitle>Coverage by category</CardTitle><CardDescription>Easy cases, hard cases, and the ways the app can fail. Select one to filter the table.</CardDescription></CardHeader>
+          <CardContent>
             {Object.entries(CATEGORY_LABEL).map(([k, label]) => (
               <button key={k} onClick={() => setCat(cat === k ? "all" : k)} aria-pressed={cat === k}
-                className="hover:bg-muted/60 grid w-full grid-cols-[10rem_1fr_2rem] items-center gap-3 rounded px-1 py-0.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                <span className={cat === k ? "font-semibold" : ""}>{label}</span>
-                <span className="bg-muted h-2 rounded-full"><span className="bg-chart-1 block h-full rounded-full" style={{ width: `${((counts[k] ?? 0) / max) * 100}%` }} /></span>
-                <span className="text-muted-foreground text-right tabular-nums">{counts[k] ?? 0}</span>
+                className="type-body hover:bg-accent -mx-2 grid w-[calc(100%+1rem)] grid-cols-[10.5rem_1fr_2rem] items-center gap-4 rounded-md px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+                <span className={cat === k ? "font-medium" : "text-muted-foreground"}>{label}</span>
+                <span className="bg-muted h-1.5 rounded-full"><span className={`block h-full rounded-full ${cat === "all" || cat === k ? "bg-brand" : "bg-brand/25"}`} style={{ width: `${((counts[k] ?? 0) / max) * 100}%` }} /></span>
+                <span className="text-right tabular-nums">{counts[k] ?? 0}</span>
               </button>
             ))}
           </CardContent>
         </Card>
       </div>
 
-      <Card>
-        <CardContent>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <label className="border-input bg-card flex h-8 items-center gap-2 rounded-md border px-2.5 text-sm shadow-xs focus-within:ring-[3px] focus-within:ring-ring/50">
+      <Card className="pb-0">
+        <CardContent className="px-0">
+          <div className="flex flex-wrap items-center gap-3 px-6 pb-6">
+            <label className="border-input type-body flex h-9 items-center gap-2 rounded-md border px-3 focus-within:ring-2 focus-within:ring-ring/40">
               <Search className="text-muted-foreground size-4" />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search the golden dataset" className="w-44 bg-transparent outline-none" />
+              <input id="dataset-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search the golden dataset" className="w-44 bg-transparent outline-none" />
             </label>
             <Select value={cat} onValueChange={setCat}>
               <SelectTrigger aria-label="Filter by category"><SelectValue /></SelectTrigger>
@@ -83,11 +80,11 @@ export default function DatasetPage() {
               <SelectTrigger aria-label="Filter by split"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">Both splits</SelectItem><SelectItem value="test">Test</SelectItem><SelectItem value="dev">Dev</SelectItem></SelectContent>
             </Select>
-            <span className="text-muted-foreground ml-auto text-xs">{rows.length} shown</span>
+            <span className="type-caption text-muted-foreground ml-auto tabular-nums">{rows.length} shown</span>
           </div>
           {ds.loading ? <Skeleton className="h-80" /> : (
-            <div className="rounded-lg border">
-              <Table>
+            <div className="border-t">
+              <Table className="min-w-[640px]">
                 <TableHeader><TableRow>
                   <TableHead className="w-20">ID</TableHead><TableHead>Question and expected answer</TableHead>
                   <TableHead className="w-40">Category</TableHead><TableHead className="w-16">Split</TableHead>
@@ -106,25 +103,25 @@ export default function DatasetPage() {
 
 function Row({ it, open, toggle }: { it: GoldenItem; open: boolean; toggle: () => void }) {
   return (
-    <TableRow className="align-top">
-      <TableCell className="font-mono text-xs">{it.id}</TableCell>
+    <TableRow className="[&>td]:align-top [&>td]:py-4">
+      <TableCell className="text-muted-foreground tabular-nums whitespace-nowrap">{it.id}</TableCell>
       <TableCell>
-        <button onClick={toggle} aria-expanded={open} className="text-left font-medium outline-none focus-visible:underline">{it.question}</button>
-        <div className="text-muted-foreground mt-0.5 text-sm">
+        <button onClick={toggle} aria-expanded={open} className="text-left type-label outline-none hover:underline underline-offset-4 focus-visible:underline">{it.question}</button>
+        <div className="text-muted-foreground mt-1">
           {it.expected_behavior === "answer" ? it.expected_answer : `Refuse${it.expected_behavior === "refuse_and_flag" ? " and flag" : ""}. ${it.expected_answer}`}
         </div>
         {open && it.gold_passages.map((g, i) => (
-          <blockquote key={i} className="bg-muted/60 mt-2 flex gap-2 rounded-md p-2 text-xs">
-            <Quote className="text-muted-foreground size-3.5 shrink-0" /><span><span className="font-medium capitalize">{prettyDoc(g.doc_id)}</span>: “{g.quote}”</span>
+          <blockquote key={i} className="text-muted-foreground mt-3 flex gap-2.5 border-t pt-3">
+            <Quote className="mt-1 size-3.5 shrink-0" /><span><span className="text-foreground inline-block font-medium first-letter:uppercase">{prettyDoc(g.doc_id)}</span>: “{g.quote}”</span>
           </blockquote>
         ))}
       </TableCell>
-      <TableCell><Badge variant="muted">{CATEGORY_LABEL[it.category] ?? it.category}</Badge></TableCell>
-      <TableCell><Badge variant={it.split === "test" ? "secondary" : "outline"}>{it.split}</Badge></TableCell>
+      <TableCell className="text-muted-foreground whitespace-nowrap">{CATEGORY_LABEL[it.category] ?? it.category}</TableCell>
+      <TableCell><span className="capitalize">{it.split}</span></TableCell>
     </TableRow>
   );
 }
 
 function Stat({ v, k }: { v: number; k: string }) {
-  return <div><div className="text-2xl font-semibold tabular-nums">{v}</div><div className="text-muted-foreground text-xs">{k}</div></div>;
+  return <div className="flex items-baseline justify-between py-3.5"><dt className="type-body text-muted-foreground">{k}</dt><dd className="type-heading tabular-nums">{v}</dd></div>;
 }

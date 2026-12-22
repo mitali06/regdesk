@@ -1,7 +1,7 @@
 import { ArrowRight, Brain, ClipboardCheck, ExternalLink, FileJson, GitPullRequest, Lock, MessageSquareQuote, Scale, Search, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, SectionHeader } from "@/components/layout/AppShell";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, GITHUB } from "@/lib/api";
 import { LAYER_LABEL, METRIC_HELP, METRIC_LABEL, pct } from "@/lib/format";
@@ -34,71 +34,69 @@ const DECISIONS = [
 export default function MethodPage({ go }: { go: (r: Route) => void }) {
   const { data: run } = useFetch(api.latest);
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">How we evaluate</h1>
-        <p className="text-muted-foreground mt-1 max-w-3xl text-sm">
+    <div className="space-y-14">
+      <div className="space-y-6">
+        <PageHeader title="How we evaluate">
           A RAG system can fail in four different places, so GroundedRAG is measured in four layers. Each has its own metrics, thresholds and failure examples in the golden set.
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {LAYERS.map(l => (
-          <Card key={l.name}>
-            <CardHeader>
-              <div className="flex items-center gap-2"><div className="bg-secondary text-primary flex size-7 items-center justify-center rounded-md"><l.icon className="size-4" /></div><CardTitle>{l.name}</CardTitle></div>
-              <CardDescription className="text-foreground font-medium">{l.q}</CardDescription>
-            </CardHeader>
-            <CardContent className="text-muted-foreground text-sm">{l.how}</CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">The pipeline</h2>
-        <ol className="grid gap-2 md:grid-cols-5">
-          {STEPS.map((s, i) => (
-            <li key={s.t} className="bg-card relative rounded-lg border p-3">
-              <div className="mb-1 flex items-center gap-2 text-sm font-medium"><s.icon className="text-primary size-4" />{s.t}</div>
-              <p className="text-muted-foreground text-xs">{s.d}</p>
-              {i < STEPS.length - 1 && <ArrowRight className="text-muted-foreground absolute top-1/2 -right-3 z-10 hidden size-4 -translate-y-1/2 md:block" aria-hidden="true" />}
-            </li>
+        </PageHeader>
+        <div className="hairline-grid sm:grid-cols-2">
+          {LAYERS.map(l => (
+            <div key={l.name} className="p-6 lg:p-8">
+              <div className="type-caption text-muted-foreground flex items-center gap-2"><l.icon className="size-4" />{l.name}</div>
+              <h2 className="type-heading mt-3 text-balance">{l.q}</h2>
+              <p className="type-body text-muted-foreground mt-2">{l.how}</p>
+            </div>
           ))}
-        </ol>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="flex gap-3 rounded-lg border p-3 text-sm">
-            <GitPullRequest className="text-primary mt-0.5 size-4 shrink-0" />
-            <p><b>Every pull request:</b> retrieval and safety gates run in CI with no API key, and a failing gate blocks the merge.</p>
-          </div>
-          <div className="flex gap-3 rounded-lg border p-3 text-sm">
-            <Scale className="text-primary mt-0.5 size-4 shrink-0" />
-            <p><b>Weekly and on merge:</b> the full run uses Claude as answerer and judge, then commits results for this dashboard.</p>
+        </div>
+      </div>
+
+      <section className="space-y-6">
+        <SectionHeader title="The pipeline">Five steps from question to committed result.</SectionHeader>
+        <div className="overflow-hidden rounded-lg border">
+          <ol className="grid divide-y lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+            {STEPS.map(s => (
+              <li key={s.t} className="p-6">
+                <s.icon className="text-muted-foreground size-4" />
+                <div className="type-label mt-4">{s.t}</div>
+                <p className="type-body text-muted-foreground mt-1">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="grid divide-y border-t md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="flex gap-3 p-6">
+              <GitPullRequest className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+              <p className="type-body text-muted-foreground"><span className="text-foreground font-medium">Every pull request.</span> Retrieval and safety gates run in CI with no API key, and a failing gate blocks the merge.</p>
+            </div>
+            <div className="flex gap-3 p-6">
+              <Scale className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+              <p className="type-body text-muted-foreground"><span className="text-foreground font-medium">Weekly and on merge.</span> The full run uses Claude as answerer and judge, then commits results for this dashboard.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Thresholds</h2>
-        <Card className="py-0"><Table>
-          <TableHeader><TableRow><TableHead>Layer</TableHead><TableHead>Metric</TableHead><TableHead>Gate</TableHead><TableHead className="hidden md:table-cell">What it measures</TableHead></TableRow></TableHeader>
+      <section className="space-y-6">
+        <SectionHeader title="Thresholds">The floor or ceiling each metric has to clear.</SectionHeader>
+        <div className="overflow-hidden rounded-lg border"><Table>
+          <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Layer</TableHead><TableHead>Metric</TableHead><TableHead>Gate</TableHead><TableHead className="hidden md:table-cell">What it measures</TableHead></TableRow></TableHeader>
           <TableBody>
             {(run?.gates ?? []).map(g => (
               <TableRow key={`${g.layer}.${g.metric}`}>
-                <TableCell>{LAYER_LABEL[g.layer]}</TableCell>
-                <TableCell className="font-medium">{METRIC_LABEL[g.metric] ?? g.metric} {g.hard && <Badge variant="outline" className="ml-1"><Lock />hard</Badge>}</TableCell>
-                <TableCell className="tabular-nums">{g.direction === "min" ? "≥" : "≤"} {g.metric === "mrr" ? g.threshold : pct(g.threshold)}</TableCell>
-                <TableCell className="text-muted-foreground hidden text-xs md:table-cell">{METRIC_HELP[g.metric]}</TableCell>
+                <TableCell className="text-muted-foreground">{LAYER_LABEL[g.layer]}</TableCell>
+                <TableCell className="type-label md:whitespace-nowrap">{METRIC_LABEL[g.metric] ?? g.metric} {g.hard && <Badge variant="muted" className="ml-1"><Lock />Hard</Badge>}</TableCell>
+                <TableCell className="tabular-nums whitespace-nowrap">{g.direction === "min" ? "≥" : "≤"} {g.metric === "mrr" ? g.threshold : pct(g.threshold)}</TableCell>
+                <TableCell className="text-muted-foreground hidden md:table-cell">{METRIC_HELP[g.metric]}</TableCell>
               </TableRow>
             ))}
           </TableBody>
-        </Table></Card>
+        </Table></div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Design decisions</h2>
-        <dl className="grid gap-3 md:grid-cols-2">
+      <section className="space-y-6">
+        <SectionHeader title="Design decisions" />
+        <dl className="divide-y border-y">
           {DECISIONS.map(([d, why]) => (
-            <div key={d} className="rounded-lg border p-3"><dt className="text-sm font-medium">{d}</dt><dd className="text-muted-foreground mt-1 text-sm">{why}</dd></div>
+            <div key={d} className="grid gap-x-10 gap-y-1 py-5 md:grid-cols-2"><dt className="type-label">{d}</dt><dd className="type-body text-muted-foreground">{why}</dd></div>
           ))}
         </dl>
       </section>

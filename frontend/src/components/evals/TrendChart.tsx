@@ -24,27 +24,27 @@ export function TrendChart({ runs, floor = 0.9 }: { runs: RunSummary[]; floor?: 
     return row;
   });
   if (rows.length < 2) {
-    return <p className="text-muted-foreground py-10 text-center text-sm">The trend appears after two saved runs of the test split. {rows.length} so far.</p>;
+    return <p className="text-muted-foreground py-10 text-center type-body">The trend appears after two saved runs of the test split. {rows.length} so far.</p>;
   }
   const values = rows.flatMap(r => SERIES.map(s => r[s.key])).filter((v): v is number => typeof v === "number");
   const lo = Math.min(0.8, Math.floor(Math.min(...values) * 20) / 20);
   const ticks = Array.from({ length: Math.round((1 - lo) / 0.05) + 1 }, (_, i) => +(lo + i * 0.05).toFixed(2));
 
   return (
-    <div className="h-64" role="img" aria-label={`Line chart of four quality metrics across the last ${rows.length} test-split runs`}>
+    <div className="h-72" role="img" aria-label={`Line chart of four quality metrics across the last ${rows.length} test-split runs`}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: -12 }}>
+        <LineChart data={rows} margin={{ top: 8, right: 24, bottom: 0, left: -12 }}>
           <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="sha" tick={{ fontSize: 11, fill: "var(--muted-foreground)", fontFamily: "var(--font-mono)" }} tickLine={false} axisLine={false} />
-          <YAxis domain={[lo, 1]} ticks={ticks} tickFormatter={v => `${Math.round(v * 100)}%`} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+          <XAxis dataKey="sha" tick={{ fontSize: 12, fill: "var(--muted-foreground)", fontFamily: "var(--font-sans)" }} tickLine={false} axisLine={false} />
+          <YAxis domain={[lo, 1]} ticks={ticks} tickFormatter={v => `${Math.round(v * 100)}%`} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
           <ReferenceLine y={floor} stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeOpacity={0.7} />
-          <Tooltip labelFormatter={(sha, p) => `Run ${sha} · ${p?.[0]?.payload?.when ?? ""}`}
+          <Tooltip labelFormatter={(sha, p) => `Run ${sha}, ${p?.[0]?.payload?.when ?? ""}`}
             formatter={(v) => (typeof v === "number" ? `${(v * 100).toFixed(1)}%` : "not run")}
-            contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 12 }} />
-          <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
+            contentStyle={{ borderRadius: 6, boxShadow: "none", border: "1px solid var(--border)", fontSize: 12 }} />
+          <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, paddingTop: 16 }} formatter={v => <span style={{ color: "var(--muted-foreground)" }}>{v}</span>} />
           {SERIES.map(s => (
-            <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2}
-              dot={{ r: 3, fill: "var(--card)", strokeWidth: 1.75 }} connectNulls={false} />
+            <Line key={s.key} type="linear" isAnimationActive={false} dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={1.75}
+              dot={{ r: 2.5, fill: "var(--card)", strokeWidth: 1.5 }} connectNulls={false} />
           ))}
         </LineChart>
       </ResponsiveContainer>

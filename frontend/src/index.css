@@ -2,35 +2,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui tokens, tuned to GroundedRAG's indigo accent */
+/* Neutral shadcn/ui tokens. One accent, used for the logo, main action, current location, links, citations and lead chart series. */
 :root {
-  --radius: 0.625rem;
-  --background: #f7f8fb;
-  --foreground: #0f1222;
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #0f1222;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #0f1222;
-  --primary: #4b4fd6;
+  --popover-foreground: #18181b;
+  --primary: #4f4ddb;
   --primary-foreground: #ffffff;
-  --secondary: #eef0fb;
-  --secondary-foreground: #23265a;
-  --muted: #f1f3f8;
-  --muted-foreground: #5b6178;
-  --accent: #eef0fb;
-  --accent-foreground: #23265a;
-  --destructive: #d63a3a;
-  --success: #12875c;
-  --warning: #b86e00;
-  --border: #e3e6ef;
-  --input: #e3e6ef;
-  --ring: #4b4fd6;
-  --sidebar: #11142b;
-  --sidebar-foreground: #c9cce4;
-  --chart-1: #4b4fd6;
-  --chart-2: #12a4a0;
-  --chart-3: #d98a1c;
-  --chart-4: #c2417a;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #27272a;
+  --muted: #f4f4f5;
+  --muted-foreground: #63636b;
+  --accent: #f7f7f8;
+  --accent-foreground: #18181b;
+  --destructive: #c22f2f;
+  --success: #1a7f55;
+  --warning: #9a5b00;
+  --border: #e8e8eb;
+  --input: #dcdce0;
+  --ring: #4f4ddb;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #52525b;
+  --brand: #4f4ddb;
+  --brand-soft: #f0f0fd;
+  --chart-1: #4f4ddb;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #be3a7a;
 }
 
 @theme inline {
@@ -62,6 +64,8 @@
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -70,12 +74,18 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
   body { @apply bg-background text-foreground antialiased; font-feature-settings: "cv11", "ss01"; }
 }
 
-/* Subtle entrance for dashboard tiles and answer cards. Off for people who reduce motion. */
-@keyframes in-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@utility animate-in-up { animation: in-up 0.35s ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  .animate-in-up { animation: none; }
-}
+/* Type scale. Seven steps, three weights (400, 500, 600). Nothing on a page sits outside it. */
+@utility type-display { font-size: 2.25rem; line-height: 2.625rem; font-weight: 600; letter-spacing: -0.028em; @media (width < 40rem) { font-size: 1.75rem; line-height: 2.125rem; } }
+@utility type-title { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility type-heading { font-size: 1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+@utility type-label { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.003em; }
+@utility type-body { font-size: 0.875rem; line-height: 1.375rem; font-weight: 400; }
+@utility type-caption { font-size: 0.75rem; line-height: 1.125rem; font-weight: 400; }
+@utility type-metric { font-size: 1.75rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+
+/* A grid whose cells share 1px dividers inside one bordered container. */
+@utility hairline-grid { display: grid; gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--border); & > * { background: var(--card); } }

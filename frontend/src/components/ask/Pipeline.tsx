@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, Loader2 } from "lucide-react";
+import { Check, Circle, CircleAlert, Loader2 } from "lucide-react";
 import type { AskResponse } from "@/lib/api";
 import { docName } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -50,18 +50,19 @@ export function Pipeline({ loading, resp, hybrid }: { loading: boolean; resp: As
   return (
     <ol className="space-y-2" aria-label="Answer pipeline">
       {steps.map((s, i) => (
-        <li key={i} className={cn("flex items-center gap-2.5 text-[13px]", s.state === "waiting" && "text-muted-foreground/70")}>
-          <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full",
-            s.state === "done" && "bg-success/10 text-success",
-            s.state === "active" && "bg-secondary text-primary",
-            s.state === "warn" && "bg-warning/10 text-warning",
-            s.state === "waiting" && "bg-muted")}>
-            {s.state === "done" && <Check className="size-3" />}
-            {s.state === "active" && <Loader2 className="size-3 animate-spin" />}
-            {s.state === "warn" && <CircleAlert className="size-3" />}
+        <li key={i} className={cn("flex items-center gap-2.5 type-body", s.state === "waiting" && "text-muted-foreground")}>
+          <span className={cn("flex size-4 shrink-0 items-center justify-center",
+            s.state === "done" && "text-success",
+            s.state === "active" && "text-foreground",
+            s.state === "warn" && "text-warning",
+            s.state === "waiting" && "text-muted-foreground/50")}>
+            {s.state === "done" && <Check className="size-4" />}
+            {s.state === "waiting" && <Circle className="size-3" />}
+            {s.state === "active" && <Loader2 className="size-4 animate-spin" />}
+            {s.state === "warn" && <CircleAlert className="size-4" />}
           </span>
-          <span className={cn(s.state === "active" && "text-primary font-medium")}>{s.label}</span>
-          {s.meta && <span className="text-muted-foreground ml-auto text-xs tabular-nums">{s.meta}</span>}
+          <span className={cn(s.state === "active" && "text-foreground font-medium")}>{s.label}</span>
+          {s.meta && <span className="text-muted-foreground ml-auto type-caption whitespace-nowrap tabular-nums">{s.meta}</span>}
         </li>
       ))}
     </ol>

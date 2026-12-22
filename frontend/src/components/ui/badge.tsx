@@ -4,17 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0 [&>svg]:size-3 [&>svg]:pointer-events-none",
+  "inline-flex items-center justify-center gap-1 rounded-md border px-2 py-0.5 type-caption font-medium bg-card whitespace-nowrap shrink-0 [&>svg]:size-3 [&>svg]:pointer-events-none",
   {
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
+        secondary: "text-foreground",
         outline: "text-foreground",
-        success: "border-transparent bg-success/10 text-success",
-        warning: "border-transparent bg-warning/10 text-warning",
-        destructive: "border-transparent bg-destructive/10 text-destructive",
-        muted: "border-transparent bg-muted text-muted-foreground",
+        success: "text-foreground [&>svg]:text-success",
+        warning: "text-foreground [&>svg]:text-warning",
+        destructive: "text-foreground [&>svg]:text-destructive",
+        muted: "text-muted-foreground",
       },
     },
     defaultVariants: { variant: "default" },
