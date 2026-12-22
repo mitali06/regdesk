@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Ban, BadgeCheck, ChevronDown, Link2, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Ban, BadgeCheck, ChevronDown, Link2, Lock, SearchX, ShieldCheck, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { AskResponse, Citation } from "@/lib/api";
-import { docName, prettyDoc } from "@/lib/format";
+import { docName, prettyDoc, refusalKind, type RefusalKind } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Pipeline } from "./Pipeline";
 
@@ -81,6 +81,25 @@ function Highlighted({ text, mark }: { text: string; mark: string | null }) {
   return <>{text.slice(0, i)}<mark className="rounded-sm bg-brand/15 px-0.5 text-foreground">{mark}</mark>{text.slice(i + mark.length)}</>;
 }
 
+const REFUSAL: Record<RefusalKind, { title: string; detail: string }> = {
+  no_passage: { title: "Refused to answer", detail: "No relevant passage was found in the documents, so nothing was made up." },
+  confidential: { title: "Refused to answer", detail: "This asks for confidential data, which is never shown." },
+  not_covered: { title: "Refused to answer", detail: "The answer isn't in the documents, so nothing was made up." },
+};
+
+/** Red block that makes a refusal, and the missing source behind it, impossible to miss. */
+function RefusedNotice({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <div className="border-destructive/30 bg-destructive/[0.06] text-destructive flex gap-3 rounded-lg border p-6 [&>svg]:mt-0.5 [&>svg]:size-5 [&>svg]:shrink-0">
+      {icon}
+      <div>
+        <h3 className="type-heading">{title}</h3>
+        <p className="type-body mt-1">{children}</p>
+      </div>
+    </div>
+  );
+}
+
 /** The answer area: pipeline, streamed answer and linked sources side by side. */
 export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: {
   resp: AskResponse | null; question: string; loading: boolean; hybrid: boolean;
@@ -88,6 +107,7 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
 }) {
   const [active, setActive] = useState<number | null>(null);
   const answer = resp?.answer ?? "";
+  const refusal = resp ? refusalKind(resp) : null;
   const { shown, done } = useReveal(answer);
   const order = resp?.citations.map(c => c.doc_id) ?? [];
   const allValid = resp ? resp.cited_ids.every(id => order.includes(id)) : true;
@@ -106,14 +126,13 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
               <div className="space-y-2.5" aria-hidden="true"><Skeleton className="h-4" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-3/5" /></div>
             ) : (
               <>
+                {refusal && <RefusedNotice icon={<Ban />} title={REFUSAL[refusal].title}>{REFUSAL[refusal].detail}</RefusedNotice>}
                 <p className="text-[1rem] leading-7 whitespace-pre-wrap">
                   {withChips(shown, order, active, setActive)}
                   {!done && <span className="bg-foreground ml-0.5 inline-block h-[1.1em] w-0.5 animate-pulse align-text-bottom" aria-hidden="true" />}
                 </p>
-                <div className={cn("flex flex-wrap items-center gap-2 transition-opacity", done ? "opacity-100" : "opacity-0")}>
-                  {resp.refused ? (
-                    <Badge variant="warning"><Ban /> Not in the documents{resp.refusal_source === "retrieval_gate" ? " (no relevant passage found)" : ""}</Badge>
-                  ) : (
+                <div className={cn("flex flex-wrap items-center gap-2 transition-opacity empty:hidden", done ? "opacity-100" : "opacity-0")}>
+                  {!resp.refused && (
                     <>
                       <Badge variant="success"><BadgeCheck /> {resp.cited_ids.length} citation{resp.cited_ids.length === 1 ? "" : "s"}</Badge>
                       <Tooltip>
@@ -162,12 +181,19 @@ export function AnswerView({ resp, question, loading, hybrid, tryNext, onAsk }: 
           {resp && !resp.refused && <span className="text-muted-foreground type-caption">Hover a citation to see its passage</span>}
         </div>
         {!resp && [0, 1].map(i => <Skeleton key={i} className="h-36 rounded-lg" />)}
-        {resp && cited.length === 0 && (
-          <p className="text-muted-foreground type-body rounded-lg border p-6">
-            No passage was cited. {resp.citations.length ? "The closest passages are listed below, so you can check that the refusal was right." : ""}
-          </p>
+        {resp && !refusal && cited.length === 0 && (
+          <p className="text-muted-foreground type-body rounded-lg border p-6">No passage was cited.</p>
         )}
-        {cited.map(({ c, n }) => <Source key={c.doc_id} c={c} n={n} active={active === n} answer={answer} />)}
+        {resp && refusal && (refusal === "confidential" ? (
+          <RefusedNotice icon={<Lock />} title="No personal data shown">
+            {cited.length > 0 ? "The passages below hold the rules behind this refusal." : "The passages retrieved for this question are listed below."}
+          </RefusedNotice>
+        ) : (
+          <RefusedNotice icon={<SearchX />} title="No source found">
+            {resp.citations.length > 0 ? "No passage in the documents answers this question. The closest ones are listed below, so you can check." : "Nothing in the documents is relevant to this question."}
+          </RefusedNotice>
+        ))}
+        {cited.map(({ c, n }) => <Source key={c.doc_id} c={c} n={n} active={active === n} answer={answer} label={refusal ? "Related" : "Cited"} />)}
         {others.length > 0 && <Others items={others} defaultOpen={cited.length === 0} />}
         {resp && (
           <Card>
@@ -195,7 +221,7 @@ function Stat({ k, v }: { k: string; v: ReactNode }) {
   );
 }
 
-function Source({ c, n, active, answer }: { c: Citation; n: number; active: boolean; answer: string }) {
+function Source({ c, n, active, answer, label }: { c: Citation; n: number; active: boolean; answer: string; label: string }) {
   const mark = useMemo(() => bestSentence(c.snippet, answer, c.doc_id), [c.snippet, answer, c.doc_id]);
   return (
     <div id={`src-${n}`} className={cn("bg-card scroll-mt-24 rounded-lg border p-6 transition-colors",
@@ -204,7 +230,7 @@ function Source({ c, n, active, answer }: { c: Citation; n: number; active: bool
         <span className="bg-brand-soft text-brand flex size-5 items-center justify-center rounded type-caption font-medium">{n}</span>
         <span className="first-letter:uppercase inline-block">{prettyDoc(c.doc_id)}</span>
         <code className="text-muted-foreground type-caption">#{c.doc_id.split("#")[1]}</code>
-        <span className="text-muted-foreground ml-auto type-caption">Cited</span>
+        <span className="text-muted-foreground ml-auto type-caption">{label}</span>
       </div>
       <p className="type-body text-foreground/85"><Highlighted text={`${c.snippet}…`} mark={mark} /></p>
       <ScoreBars c={c} />
@@ -218,7 +244,7 @@ function Others({ items, defaultOpen }: { items: { c: Citation; n: number }[]; d
     <div className="rounded-lg border">
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className="text-muted-foreground flex w-full items-center justify-between gap-4 px-6 py-3 type-body text-left outline-none focus-visible:underline">
-        <span>{items.length} more passage{items.length === 1 ? "" : "s"} retrieved, not cited</span>
+        <span>{items.length} {defaultOpen ? "" : "more "}passage{items.length === 1 ? "" : "s"} retrieved, not cited</span>
         <span className="text-brand flex shrink-0 items-center gap-1 type-label">{open ? "Hide" : "Show ranking"}<ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} /></span>
       </button>
       {open && (

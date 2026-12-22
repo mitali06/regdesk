@@ -14,6 +14,7 @@ const badgeVariants = cva(
         success: "text-foreground [&>svg]:text-success",
         warning: "text-foreground [&>svg]:text-warning",
         destructive: "text-foreground [&>svg]:text-destructive",
+        refused: "border-destructive/30 bg-destructive/[0.06] text-destructive",
         muted: "text-muted-foreground",
       },
     },

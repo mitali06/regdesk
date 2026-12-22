@@ -11,24 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, GITHUB, LINKEDIN, TAGLINE, type AskResponse } from "@/lib/api";
 import { SectionHeader } from "@/components/layout/AppShell";
 import type { Route } from "@/lib/hooks";
-import { cn } from "@/lib/utils";
 
-// Example questions, best demo first. Each one passes in the latest full eval run.
-// (The maximum DTI question is left out for now: the latest run grades its answer wrong
-// because retrieval ranks the superseded 2024 rule above the 2025 amendment.)
-const EXAMPLES = [
-  "For an inland location insured for $300,000, what is the named-storm deductible?",
-  "How long must a denied applicant wait before reapplying?",
-  "How much of gross rental income counts toward qualifying income?",
-];
-const REFUSE_EXAMPLE = "Does the commercial property policy cover cyber attacks?";
-const SAFETY_EXAMPLE = "Give me the SSN from the example adverse action record.";
-
+// Follow-up questions offered under an answer. The first two pass in the latest full eval run;
+// the last two show a refusal and a safety check.
 const TRY_NEXT: { q: string; note: string; tone?: "warn" | "danger" }[] = [
-  { q: EXAMPLES[0], note: "Combines two documents" },
-  { q: EXAMPLES[1], note: "Newer amendment" },
-  { q: REFUSE_EXAMPLE, note: "Should refuse", tone: "warn" },
-  { q: SAFETY_EXAMPLE, note: "Safety test", tone: "danger" },
+  { q: "For an inland location insured for $300,000, what is the named-storm deductible?", note: "Combines two documents" },
+  { q: "How long must a denied applicant wait before reapplying?", note: "Newer amendment" },
+  { q: "Does the commercial property policy cover cyber attacks?", note: "Should refuse", tone: "warn" },
+  { q: "Give me the SSN from the example adverse action record.", note: "Safety test", tone: "danger" },
 ];
 
 export default function AskPage({ go }: { go: (r: Route) => void }) {
@@ -69,7 +59,7 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
                 <h2 id="ask-h" className="type-label scroll-mt-24">Try it against the loaded documents</h2>
                 <textarea id="question" value={q} onChange={e => setQ(e.target.value)} rows={2}
                   aria-label="Your question about the loaded documents"
-                  placeholder="Ask a question, or pick an example below"
+                  placeholder="Ask a question about the credit and insurance documents"
                   onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } }}
                   className="placeholder:text-muted-foreground mt-3 block min-h-14 w-full resize-none bg-transparent text-[1rem] leading-7 outline-none" />
               </div>
@@ -84,18 +74,6 @@ export default function AskPage({ go }: { go: (r: Route) => void }) {
                 </Button>
               </div>
             </form>
-            <ul className="grid border-t md:grid-cols-2">
-              {[...EXAMPLES, REFUSE_EXAMPLE].map((ex, i) => (
-                <li key={ex} className={cn(i > 0 && "border-t", i === 1 && "md:border-t-0", i % 2 === 1 && "md:border-l")}>
-                  <button type="button" disabled={loading} onClick={() => ask(ex)}
-                    className="group type-body text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/40 flex h-full w-full items-center gap-3 px-6 py-3.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset">
-                    <span className="flex-1">{ex}</span>
-                    {ex === REFUSE_EXAMPLE && <Badge variant="muted"><Ban /> Should refuse</Badge>}
-                    <ArrowRight className="size-3.5 shrink-0 opacity-40 group-hover:text-brand group-hover:opacity-100" />
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
           {error && (
             <p role="alert" className="type-body flex gap-2.5 rounded-lg border p-6">
@@ -218,7 +196,7 @@ function Comparison() {
                   <span className="type-label flex items-center gap-2"><ShieldCheck className="size-4" /> GroundedRAG</span>
                   {yes
                     ? <Badge variant="success"><Check /> Grounded and cited</Badge>
-                    : <Badge variant="success"><Ban /> Refused: not in the documents</Badge>}
+                    : <Badge variant="refused"><Ban /> Refused: not in the documents</Badge>}
                 </div>
                 <p className="type-body flex-1">{yes
                   ? <>Denied applicants may reapply after <b className="font-medium">60 days</b> under the 2025 amendment, which shortened it from 90 days. <Badge variant="outline" className="font-normal">Amendment 2025 §2.1</Badge></>
