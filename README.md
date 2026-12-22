@@ -38,9 +38,9 @@ Latest run: `20261222T011847Z-9266d67`, golden v1 test split (54 questions), cla
 Median latency 1.6s per answer, p95 6.1s. This table is generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.
 <!-- scorecard:end -->
 
-The thresholds are intentionally strict. The first full run failed on citation precision, which led to
-a revised answer prompt. The current run misses the groundedness threshold by one answer. Both are
-written up in the [case study](docs/evals.md#6-case-study-citation-precision).
+The thresholds are intentionally strict. Citation precision failed the first full run and kept falling
+on both sides of its threshold after the first fix. The cause turned out to be partly in retrieval. The
+investigation is written up in the [case study](docs/evals.md#6-case-study-citation-precision).
 
 ## How GroundedRAG is evaluated
 

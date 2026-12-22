@@ -119,6 +119,38 @@ change is within normal variation between runs. The claim is still unsupported, 
 remains at 90%. Lowering it to get a passing run would make the gate meaningless. The next prompt
 revision will address unsupported inferences, and the gate will show whether it worked.
 
+### The second fix: a retrieval fault behind a citation metric
+
+Prompt v2 did not hold. Over five test runs with the same prompt, citation precision ranged from 87.7% to
+90.5% and three of the runs failed. A pass at 90.5% was within the normal variation between runs.
+
+The saved runs showed the same questions missing each time, for two main reasons:
+
+- Asked for the maximum debt-to-income ratio (X-001), the app answered 43% from the 2024 policy. The 2025
+  amendment that raised the limit to 45% ranked seventh, so Claude never saw it. The answer was grounded
+  and cited, but wrong.
+- When an amendment did apply, Claude also described and cited the rule it had replaced.
+
+Retrieval now reads the references in the documents, such as "(replaces CCP-2024 Sections 2.1 and 2.2)",
+and places the replacing chunk directly after any chunk that contains a replaced section. Answer prompt
+v3 tells the model to answer from the current rule and cite only that rule, unless the question asks
+about the old one or it still applies.
+
+| Metric (test split) | Before (`17382ee`) | After (`9266d67`) | Threshold |
+|---|---|---|---|
+| Citation precision | 87.7% | 96.6% | at least 90% |
+| Conflict correctness | 85.7% | 100% | at least 80% |
+| Groundedness | 94.9% | 97.4% | at least 90% |
+| Answer correctness | 91.2% | 92.5% | at least 80% |
+| Recall@5 | 92.5% | 95.0% | at least 90% |
+
+Some caveats apply. The change was prompted by failures on test questions, so the test score is a less
+independent check than it would otherwise be. On the dev split, citation precision was 87.5% (6 of 48
+citations), up from 76.9% on prompt v1 but still below the threshold; three of the six cite a rule that is
+correct and current but is not the labeled source. One test answer also got worse. M-014 combines rental
+income with the debt-to-income limit, and the added amendment chunk pushed the rental income rule out of
+the top five. The answer now uses the correct 45% limit but the wrong income.
+
 ### A false positive in the injection check
 
 A run on prompt v1 also failed the prompt injection gate on question J-001. The answer had in fact
