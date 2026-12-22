@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { Check, Circle, CircleAlert, Loader2 } from "lucide-react";
+import { Ban, Check, Circle, CircleAlert, Loader2 } from "lucide-react";
 import type { AskResponse } from "@/lib/api";
-import { docName } from "@/lib/format";
+import { docName, refusalKind, type RefusalKind } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type Step = { label: string; meta?: string; state: "done" | "active" | "waiting" | "warn" };
+const REFUSED_STEP: Record<RefusalKind, string> = {
+  no_passage: "Refused: no passage was relevant enough to answer from",
+  confidential: "Refused: the question asks for confidential data",
+  not_covered: "Refused: the documents don't cover this question",
+};
+
+type Step = { label: string; meta?: string; state: "done" | "active" | "waiting" | "warn" | "refused" };
 
 /**
  * The answer pipeline as a checklist. While the request runs, the first steps tick over on a
@@ -34,15 +40,16 @@ export function Pipeline({ loading, resp, hybrid }: { loading: boolean; resp: As
   } else {
     const docs = new Set(resp.citations.map(c => docName(c.doc_id))).size;
     const order = resp.citations.map(c => c.doc_id);
+    const refusal = refusalKind(resp);
     const valid = resp.cited_ids.every(id => order.includes(id));
     steps = [
       { label: `Retrieved ${resp.citations.length} passage${resp.citations.length === 1 ? "" : "s"} from ${docs} document${docs === 1 ? "" : "s"}`, state: "done" },
       { label: `Ranked with ${method}`, state: "done" },
-      resp.refused
-        ? { label: resp.refusal_source === "retrieval_gate" ? "Refused: no passage was relevant enough to answer from" : "Refused: the documents don't cover this question", state: "warn" }
+      refusal
+        ? { label: REFUSED_STEP[refusal], state: "refused" }
         : { label: `Drafted an answer citing ${resp.cited_ids.length} passage${resp.cited_ids.length === 1 ? "" : "s"}`, state: "done" },
-      resp.refused
-        ? { label: "Nothing to cite, so nothing was invented", state: "done", meta: `${(resp.latency_ms / 1000).toFixed(1)} s` }
+      refusal
+        ? { label: refusal === "confidential" ? "No personal data was shown" : "Nothing was made up", state: "done", meta: `${(resp.latency_ms / 1000).toFixed(1)} s` }
         : { label: valid ? "Every citation points to a retrieved passage" : "A citation points to a passage that was not retrieved", state: valid ? "done" : "warn", meta: `${(resp.latency_ms / 1000).toFixed(1)} s` },
     ];
   }
@@ -55,13 +62,15 @@ export function Pipeline({ loading, resp, hybrid }: { loading: boolean; resp: As
             s.state === "done" && "text-success",
             s.state === "active" && "text-foreground",
             s.state === "warn" && "text-warning",
+            s.state === "refused" && "text-destructive",
             s.state === "waiting" && "text-muted-foreground/50")}>
             {s.state === "done" && <Check className="size-4" />}
             {s.state === "waiting" && <Circle className="size-3" />}
             {s.state === "active" && <Loader2 className="size-4 animate-spin" />}
+            {s.state === "refused" && <Ban className="size-4" />}
             {s.state === "warn" && <CircleAlert className="size-4" />}
           </span>
-          <span className={cn(s.state === "active" && "text-foreground font-medium")}>{s.label}</span>
+          <span className={cn(s.state === "active" && "text-foreground font-medium", s.state === "refused" && "text-destructive font-medium")}>{s.label}</span>
           {s.meta && <span className="text-muted-foreground ml-auto type-caption whitespace-nowrap tabular-nums">{s.meta}</span>}
         </li>
       ))}

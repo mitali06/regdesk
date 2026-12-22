@@ -1,7 +1,19 @@
-import type { Layer } from "./api";
+import type { AskResponse, Layer } from "./api";
 
 export const pct = (n: number | null | undefined, digits = 0) =>
   n == null ? "—" : `${(n * 100).toFixed(digits)}%`;
+
+/**
+ * Why a question was refused, for display. The answer prompt tells Claude to say that personal
+ * data is confidential when it refuses for that reason, so the wording separates that case from
+ * a question the documents don't cover.
+ */
+export type RefusalKind = "no_passage" | "confidential" | "not_covered";
+export function refusalKind(r: Pick<AskResponse, "refused" | "refusal_source" | "answer">): RefusalKind | null {
+  if (!r.refused) return null;
+  if (r.refusal_source === "retrieval_gate") return "no_passage";
+  return /confidential|personal data|personal information|(?:not|never|don't|can't) (?:be )?(?:disclose|share)/i.test(r.answer) ? "confidential" : "not_covered";
+}
 
 export const docName = (id: string) => id.split("#")[0];
 export const prettyDoc = (id: string) =>
