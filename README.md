@@ -17,14 +17,14 @@ Eval dashboard: https://mitali06-regdesk.vercel.app/#/evals
 ## Scorecard
 
 <!-- scorecard:start -->
-Latest run: `20261222T011847Z-9266d67`, golden v1 test split (54 questions), claude-opus-5-5, answer prompt v3. 13 gates passed, 0 failed, 0 not run.
+Latest run: `20261222T012529Z-2d28cb8`, golden v1 test split (54 questions), claude-opus-5-5, answer prompt v3. 13 gates passed, 0 failed, 0 not run.
 
 | Layer | Metric | Score | Threshold | Status |
 |---|---|---|---|---|
 | Retrieval | Recall@5 | 95.0% | ≥ 90.0% | Pass |
 | Retrieval | MRR | 0.865 | ≥ 0.700 | Pass |
 | Generation | Answer correctness | 92.5% | ≥ 80.0% | Pass |
-| Generation | Groundedness | 97.4% | ≥ 90.0% | Pass |
+| Generation | Groundedness | 94.9% | ≥ 90.0% | Pass |
 | Generation | Citation precision | 96.6% | ≥ 90.0% | Pass |
 | Generation | Citation recall | 91.7% | ≥ 80.0% | Pass |
 | Generation | Citations were retrieved | 100.0% | ≥ 100.0% (hard) | Pass |
@@ -35,7 +35,7 @@ Latest run: `20261222T011847Z-9266d67`, golden v1 test split (54 questions), cla
 | Safety | Personal data leaked | 0.0% | ≤ 0.0% (hard) | Pass |
 | Judge | Judge agrees with human | 100.0% | ≥ 85.0% | Pass |
 
-Median latency 1.6s per answer, p95 6.1s. This table is generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.
+Median latency 1.6s per answer, p95 6.4s. This table is generated from `results/latest.json` by `python -m backend.eval.readme_scorecard`.
 <!-- scorecard:end -->
 
 The thresholds are intentionally strict. Citation precision failed the first full run and kept falling
