@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { FileText, Loader2, RefreshCw, Upload } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { FileText, Info, Loader2, RefreshCw, Upload } from "lucide-react";
+import { PageHeader } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { prettyDoc } from "@/lib/format";
@@ -29,44 +30,45 @@ export default function DocumentsPage() {
   const list = docs.data?.documents ?? [];
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-          <p className="text-muted-foreground mt-1 text-sm">The synthetic credit and insurance corpus GroundedRAG answers from, split into overlapping 800-character chunks.</p>
-        </div>
-        <div className="ml-auto">
-          <input ref={input} type="file" accept=".txt,.md,.pdf" className="hidden" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
-          <Button onClick={() => input.current?.click()} disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload a document</Button>
-        </div>
-      </div>
-      {msg && <p role="status" className="bg-secondary rounded-md p-3 text-sm">{msg}</p>}
+      <PageHeader title="Documents" actions={<>
+        <input ref={input} type="file" accept=".txt,.md,.pdf" className="hidden" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
+        <Button onClick={() => input.current?.click()} disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload a document</Button>
+      </>}>
+        The synthetic credit and insurance corpus GroundedRAG answers from, split into overlapping 800-character chunks.
+      </PageHeader>
+      {msg && <p role="status" className="type-body flex gap-2.5 rounded-lg border p-6"><Info className="mt-[3px] size-4 shrink-0" />{msg}</p>}
 
       {docs.error ? (
-        <Card><CardContent className="flex items-center gap-3 text-sm">Couldn't load documents. The API may be waking up.
+        <Card><CardContent className="type-body flex items-center gap-3">Couldn't load documents. The API may be waking up.
           <Button variant="outline" size="sm" onClick={docs.reload}><RefreshCw /> Retry</Button></CardContent></Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {docs.loading && [0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-24" />)}
-          {list.map(d => (
-            <Card key={d.name} className="py-4">
-              <CardHeader className="px-4">
-                <div className="flex items-start gap-2.5">
-                  <FileText className="text-primary mt-0.5 size-5 shrink-0" />
-                  <div className="min-w-0">
-                    <CardTitle className="text-sm capitalize leading-snug">{prettyDoc(d.name)}</CardTitle>
-                    <CardDescription className="mt-1 truncate font-mono text-xs">{d.name}</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="flex gap-2 px-4">
-                <Badge variant="secondary">{DOMAIN(d.name)}</Badge>
-                <Badge variant="muted">{d.chunks} chunks</Badge>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="overflow-hidden rounded-lg border">
+          {docs.loading && !list.length && <div className="space-y-4 p-6">{[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-10" />)}</div>}
+          {list.length > 0 && (
+            <Table>
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Document</TableHead><TableHead className="w-40 max-sm:hidden">Domain</TableHead><TableHead className="w-28 text-right">Chunks</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {list.map(d => (
+                  <TableRow key={d.name}>
+                    <TableCell className="py-4">
+                      <div className="flex items-start gap-3">
+                        <FileText className="text-muted-foreground mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+                        <div className="min-w-0">
+                          <div className="type-label first-letter:uppercase">{prettyDoc(d.name)}</div>
+                          <div className="type-caption text-muted-foreground mt-0.5 break-all">{d.name}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground max-sm:hidden">{DOMAIN(d.name)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{d.chunks}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </div>
       )}
-      <p className="text-muted-foreground text-xs">
+      <p className="type-caption text-muted-foreground max-w-2xl">
         All documents and personal details in them are synthetic. Two contain fake personal data and one contains a planted prompt injection, on purpose, so the safety evals have something to catch.
       </p>
     </div>

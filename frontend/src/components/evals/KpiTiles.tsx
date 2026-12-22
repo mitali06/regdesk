@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CircleCheck, CircleX, Minus } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Gate, Layer, Run, RunSummary } from "@/lib/api";
 import { METRIC_HELP, METRIC_LABEL, pct } from "@/lib/format";
@@ -18,7 +18,7 @@ const KPIS: { layer: Layer; metric: string; short?: string }[] = [
 
 export function KpiTiles({ run, history }: { run: Run; history: RunSummary[] }) {
   return (
-    <section aria-label="Headline metrics" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <section aria-label="Headline metrics" className="hairline-grid grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-3">
       {KPIS.map(k => {
         const gate = run.gates.find(g => g.layer === k.layer && g.metric === k.metric);
         return gate ? <Tile key={k.metric} gate={gate} run={run} history={history} label={k.short} /> : null;
@@ -38,32 +38,30 @@ function Tile({ gate, run, history, label }: { gate: Gate; run: Run; history: Ru
   const status = gate.status;
 
   return (
-    <div className="bg-card animate-in-up flex min-w-0 flex-col gap-2 rounded-xl border p-4 shadow-xs">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div tabIndex={0} className="text-muted-foreground truncate text-xs font-medium outline-none focus-visible:underline">{name}</div>
-        </TooltipTrigger>
-        <TooltipContent>{METRIC_HELP[gate.metric]}</TooltipContent>
-      </Tooltip>
-      <div className="flex items-end justify-between gap-2">
-        <span className={cn("text-[26px] leading-none font-semibold tracking-tight tabular-nums",
-          status === "fail" && "text-destructive", status === "not_run" && "text-muted-foreground text-lg")}>
-          {gate.value == null ? "not run" : pct(gate.value, 1)}
-        </span>
-        <Sparkline values={values} threshold={gate.threshold} domain={domain} label={`${name} across ${values.length} runs`} />
-      </div>
-      <div className="flex items-center justify-between gap-2 text-[11.5px]">
-        <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold tabular-nums",
-          flat ? "bg-muted text-muted-foreground" : good ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive")}
-          title={d ? `Change since run ${d.prev.git_sha.slice(0, 7)}, in percentage points` : "No earlier run to compare"}>
-          {flat ? <Minus className="size-3" /> : d!.delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-          {d ? `${d.delta > 0 ? "+" : ""}${(d.delta * 100).toFixed(1)}` : "n/a"}
-        </span>
-        <span className="text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className={cn("size-1.5 rounded-full", status === "pass" ? "bg-success" : status === "fail" ? "bg-destructive" : "bg-muted-foreground/40")}
-            aria-label={status === "not_run" ? "not run" : status} />
+    <div className="flex min-w-0 flex-col p-6">
+      <div className="flex items-center justify-between gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div tabIndex={0} className="type-label text-muted-foreground truncate outline-none focus-visible:underline">{name}</div>
+          </TooltipTrigger>
+          <TooltipContent>{METRIC_HELP[gate.metric]}</TooltipContent>
+        </Tooltip>
+        <span className="type-caption text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
+          {status === "pass" ? <CircleCheck className="text-success size-3.5" aria-label="pass" /> : status === "fail" ? <CircleX className="text-destructive size-3.5" aria-label="fail" /> : <Minus className="size-3.5" aria-label="not run" />}
           {lowerIsBetter ? "Ceiling" : "Floor"} {pct(gate.threshold)}
         </span>
+      </div>
+      <div className="mt-4 flex items-end justify-between gap-4">
+        <div>
+          <div className={cn("type-metric", status === "fail" && "text-destructive", status === "not_run" && "text-muted-foreground")}>
+            {gate.value == null ? "Not run" : pct(gate.value, 1)}
+          </div>
+          <div className={cn("type-caption mt-1 inline-flex items-center gap-1 tabular-nums", flat ? "text-muted-foreground" : good ? "text-success" : "text-destructive")}
+            title={d ? `Change since run ${d.prev.git_sha.slice(0, 7)}, in percentage points` : "No earlier run to compare"}>
+            {!d ? "First run" : flat ? "No change" : <>{d.delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}{Math.abs(d.delta * 100).toFixed(1)} pts</>}
+          </div>
+        </div>
+        <Sparkline values={values} threshold={gate.threshold} domain={domain} label={`${name} across ${values.length} runs`} />
       </div>
     </div>
   );

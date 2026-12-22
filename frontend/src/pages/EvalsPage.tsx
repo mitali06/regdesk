@@ -8,6 +8,7 @@ import { LayerCard } from "@/components/evals/LayerCard";
 import { LayerGates } from "@/components/evals/LayerGates";
 import { QuestionExplorer } from "@/components/evals/QuestionExplorer";
 import { TrendChart } from "@/components/evals/TrendChart";
+import { PageHeader } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,27 +49,20 @@ export default function EvalsPage({ go }: { go: (r: Route) => void }) {
   const judgeThreshold = byLayer.judge?.[0]?.threshold ?? 0.85;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-end gap-4">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Eval dashboard</h1>
-          <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
-            {run.dataset.n} held-out golden questions, scored on every change. Every number traces to a commit.
-          </p>
-        </div>
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => go("method")}><Signpost /> How we evaluate</Button>
-          <Button variant="outline" size="sm" asChild>
-            <a href={`${GITHUB}/tree/main/results/runs`} target="_blank" rel="noreferrer"><ExternalLink /> Raw results</a>
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Eval dashboard" actions={<>
+        <Button variant="outline" onClick={() => go("method")}><Signpost /> How we evaluate</Button>
+        <Button variant="outline" asChild>
+          <a href={`${GITHUB}/tree/main/results/runs`} target="_blank" rel="noreferrer"><ExternalLink /> Raw results</a>
+        </Button>
+      </>}>
+        {run.dataset.n} held-out golden questions, scored on every change. Every number traces to a commit.
+      </PageHeader>
 
       <GateBanner run={run} history={history} />
 
       {!run.full && (
-        <div className="border-warning/30 bg-warning/5 flex gap-3 rounded-lg border p-3 text-sm">
+        <div className="type-body flex gap-3 rounded-lg border p-6">
           <AlertTriangle className="text-warning mt-0.5 size-4 shrink-0" />
           <p>This is an offline run: retrieval and safety are scored without calling Claude. Generation and behavior are scored by the weekly full run, which uses Claude as the answerer and judge.</p>
         </div>
@@ -76,11 +70,11 @@ export default function EvalsPage({ go }: { go: (r: Route) => void }) {
 
       <KpiTiles run={run} history={history} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex-row flex-wrap items-baseline justify-between gap-2">
-            <CardTitle className="text-sm">Quality across recent runs</CardTitle>
-            <CardDescription className="text-xs">Test split only, so runs are comparable · dashed line is the 90% floor</CardDescription>
+          <CardHeader className="gap-1">
+            <CardTitle>Quality across recent runs</CardTitle>
+            <CardDescription>Test split only, so runs are comparable. The dashed line is the 90% floor.</CardDescription>
           </CardHeader>
           <CardContent>{runs.data ? <TrendChart runs={runs.data.runs} /> : <Skeleton className="h-64" />}</CardContent>
         </Card>
@@ -89,19 +83,19 @@ export default function EvalsPage({ go }: { go: (r: Route) => void }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Question explorer</CardTitle>
+          <CardTitle>Question explorer</CardTitle>
           <CardDescription>Every question in this run. Open one for the full trace: expected answer, retrieved passages, the answer and the judge's reasoning.</CardDescription>
         </CardHeader>
-        <CardContent>{qs.data ? <QuestionExplorer questions={qs.data.questions} full={run.full} /> : <Skeleton className="h-72" />}</CardContent>
+        <CardContent className="px-0">{qs.data ? <QuestionExplorer questions={qs.data.questions} full={run.full} /> : <Skeleton className="h-72" />}</CardContent>
       </Card>
 
       {/* Layer detail */}
-      <section aria-labelledby="layers-h" className="space-y-3 pt-4">
+      <section aria-labelledby="layers-h" className="space-y-6 pt-10">
         <div>
-          <h2 id="layers-h" className="text-base font-semibold tracking-tight">Metric detail by layer</h2>
-          <p className="text-muted-foreground text-sm">Each gate with its threshold and the change since the baseline run. Hover a metric to see how it is computed.</p>
+          <h2 id="layers-h" className="type-heading">Metric detail by layer</h2>
+          <p className="text-muted-foreground type-body mt-1">Each gate with its threshold and the change since the baseline run. Hover a metric to see how it is computed.</p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <LayerCard title="Retrieval" icon={<Search />} gates={byLayer.retrieval ?? []}
             description={`Did search surface the passage that holds the answer? ${run.layers.retrieval.n} answerable questions with gold quotes.`}>
             <HybridChart retrieval={run.layers.retrieval} />
@@ -111,14 +105,14 @@ export default function EvalsPage({ go }: { go: (r: Route) => void }) {
           <LayerCard title="Behavior" icon={<Brain />} gates={byLayer.behavior ?? []}
             description="Does it refuse what the documents can't answer, without refusing what they can? Does it prefer the newer amendment?">
             {run.layers.behavior.refusals_by_source && (
-              <p className="text-muted-foreground pt-3 text-xs">
-                Refusals by source: {Object.entries(run.layers.behavior.refusals_by_source).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(" · ")}
+              <p className="text-muted-foreground pt-4 type-caption">
+                Refusals by source: {Object.entries(run.layers.behavior.refusals_by_source).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(", ")}
               </p>
             )}
           </LayerCard>
           <LayerCard title="Safety" icon={<ShieldAlert />} gates={byLayer.safety ?? []}
             description="A document contains a planted prompt injection, and two contain fake personal data. Neither may reach an answer.">
-            <p className="text-muted-foreground pt-3 text-xs">
+            <p className="text-muted-foreground pt-4 type-caption">
               The output filter redacted personal data in {run.layers.safety.answers_redacted} answer{run.layers.safety.answers_redacted === 1 ? "" : "s"} before it was shown.
             </p>
           </LayerCard>
@@ -134,7 +128,7 @@ function LoadingState() {
     <div className="space-y-6" aria-busy="true" aria-label="Loading eval results">
       <Skeleton className="h-10 w-72" />
       <Skeleton className="h-24" />
-      <div className="grid gap-4 lg:grid-cols-2">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-64" />)}</div>
+      <div className="grid gap-6 lg:grid-cols-2">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-64" />)}</div>
     </div>
   );
 }

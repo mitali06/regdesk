@@ -14,8 +14,8 @@ export function LayerGates({ gates, cal }: { gates: Gate[]; cal: Calibration | n
   return (
     <Card className="h-full">
       <CardHeader className="flex-row items-baseline justify-between">
-        <CardTitle className="text-sm">Gates by layer</CardTitle>
-        <span className={cn("text-xs font-semibold tabular-nums", passed === scored ? "text-success" : "text-destructive")}>{passed}/{scored}</span>
+        <CardTitle>Gates by layer</CardTitle>
+        <span className={cn("type-caption font-medium tabular-nums", passed === scored ? "text-success" : "text-destructive")}>{passed}/{scored}</span>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
         <ul className="divide-y">
@@ -24,14 +24,14 @@ export function LayerGates({ gates, cal }: { gates: Gate[]; cal: Calibration | n
             if (!gs.length) return null;
             const ok = gs.filter(g => g.status === "pass").length;
             return (
-              <li key={layer} className="flex items-center gap-3 py-2.5">
-                <span className="w-24 text-sm font-medium">{LAYER_LABEL[layer]}</span>
+              <li key={layer} className="flex items-center gap-3 py-3.5">
+                <span className="w-24 type-label">{LAYER_LABEL[layer]}</span>
                 <span className="flex flex-1 gap-1">
                   {gs.map(g => (
                     <Tooltip key={g.metric}>
                       <TooltipTrigger asChild>
                         <span tabIndex={0} aria-label={`${METRIC_LABEL[g.metric] ?? g.metric}: ${g.status.replace("_", " ")}`}
-                          className={cn("h-2 flex-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                          className={cn("h-1.5 flex-1 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                             g.status === "pass" ? "bg-success" : g.status === "fail" ? "bg-destructive" : "bg-muted-foreground/25")} />
                       </TooltipTrigger>
                       <TooltipContent>
@@ -41,14 +41,14 @@ export function LayerGates({ gates, cal }: { gates: Gate[]; cal: Calibration | n
                     </Tooltip>
                   ))}
                 </span>
-                <span className="text-muted-foreground w-8 text-right text-xs tabular-nums">{ok}/{gs.length}</span>
+                <span className="text-muted-foreground w-8 text-right type-caption tabular-nums">{ok}/{gs.length}</span>
               </li>
             );
           })}
         </ul>
         {cal && (
-          <p className="text-muted-foreground mt-auto flex gap-2 pt-4 text-xs leading-relaxed">
-            <ShieldCheck className="text-primary size-4 shrink-0" />
+          <p className="text-muted-foreground mt-auto flex gap-2 pt-6 type-caption">
+            <ShieldCheck className="size-4 shrink-0" />
             Judge agrees with a human on {Math.round(cal.agreement * cal.n)} of {cal.n} blind-graded answers.
           </p>
         )}
