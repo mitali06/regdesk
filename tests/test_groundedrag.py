@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from backend.agent import LLMReply, answer_with_citations, offline_llm, parse_citations
 from backend.app import app
 from backend.pii import redact
-from backend.retrieval import HybridRetriever, chunk_text, load_corpus, tokenize
+from backend.retrieval import Chunk, HybridRetriever, chunk_text, load_corpus, replacement_links, tokenize
 
 client = TestClient(app)
 
@@ -32,6 +32,20 @@ def test_tokenizer_drops_function_words():
 def test_hybrid_retrieves_right_document():
     hits = _r().search("minimum debt service coverage ratio for business loans", k=3)
     assert hits and hits[0].chunk.doc_id.startswith("small_business_lending_policy.txt#")
+
+
+def test_superseded_rule_brings_its_replacement():
+    """The 2024 policy matches this question best, but section 2.1 was replaced in 2025."""
+    texts = [h.chunk.text for h in _r().search("What is the DTI ceiling for automatic eligibility?", k=5)]
+    assert any("does not exceed 43%" in t for t in texts)
+    assert any("raised from 43% to 45%" in t for t in texts)
+
+
+def test_replacement_links_are_read_from_the_documents():
+    base = Chunk("policy.txt#0", "Document ID: ABC-1\n1.1 The limit is $5.\n1.2 Keep records.")
+    other = Chunk("policy.txt#1", "2.1 Unrelated rule.")
+    amendment = Chunk("amendment.txt#0", "Document ID: ABC-2\nLimits (replaces ABC-1 Section 1.1)\nThe limit is $9.")
+    assert replacement_links([base, other, amendment]) == {0: [2]}
 
 
 def test_gate_refuses_off_topic_question_without_calling_the_model():

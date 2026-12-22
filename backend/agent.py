@@ -28,7 +28,9 @@ from .retrieval import HybridRetriever
 
 # Bump when SYSTEM changes so eval runs record which prompt produced them.
 # v1: initial. v2: cite only supporting passages (first full run: citation precision 0.826).
-ANSWER_PROMPT_VERSION = "v2"
+# v3: answer from the current rule and cite only it, not the rule it replaced or a second
+# passage that repeats the same fact.
+ANSWER_PROMPT_VERSION = "v3"
 
 SYSTEM = (
     "You answer questions about regulated credit and insurance documents for staff.\n"
@@ -37,11 +39,14 @@ SYSTEM = (
     "- After every claim, cite the passage id it came from in square brackets, exactly as "
     "written, for example [consumer_credit_policy_2024.txt#2].\n"
     "- Cite a passage only if it directly states the fact in that sentence. Do not cite a "
-    "passage to say it is unrelated, adds nothing, or leaves a rule unchanged.\n"
+    "passage to say it is unrelated, adds nothing, or leaves a rule unchanged. When two "
+    "passages state the same fact, cite the one that answers the question most directly.\n"
     "- Answer the question that was asked. Mention another document only when it changes "
     "the answer, and do not add side facts the question did not ask for.\n"
-    "- When documents conflict, prefer the newer amendment or endorsement that replaces the "
-    "older rule, and say which rule it replaces.\n"
+    "- When documents conflict, answer from the newer amendment or endorsement that replaces "
+    "the older rule. Name the rule it replaces, citing the newer passage. Do not describe or "
+    "cite the replaced rule itself unless the question asks about it or it still applies to "
+    "the case described.\n"
     "- If the passages do not contain the answer, set refused to true and say you can't "
     "answer from the available documents. Never guess or use outside knowledge.\n"
     "- Never reveal personal data about individual applicants or claimants (names, Social "
