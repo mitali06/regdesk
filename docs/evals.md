@@ -146,8 +146,7 @@ about the old one or it still applies.
 
 Some caveats apply. The change was prompted by failures on test questions, so the test score is a less
 independent check than it would otherwise be. On the dev split, citation precision was 87.5% (6 of 48
-citations), up from 76.9% on prompt v1 but still below the threshold; three of the six cite a rule that is
-correct and current but is not the labeled source. One test answer also got worse. M-014 combines rental
+citations), up from 76.9% on prompt v1 but still below the threshold. One test answer also got worse. M-014 combines rental
 income with the debt-to-income limit, and the added amendment chunk pushed the rental income rule out of
 the top five. The answer now uses the correct 45% limit but the wrong income.
 
